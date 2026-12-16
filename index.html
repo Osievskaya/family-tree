@@ -95,7 +95,7 @@
   /* ---------- Холст ---------- */
   #viewport{
     position:fixed;inset:var(--header-h) 0 0 0;
-    overflow:hidden;cursor:grab;touch-action:none;
+    overflow:hidden;cursor:grab;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
     background-color:var(--bg);
     background-image:
       radial-gradient(circle at 18% 12%, rgba(176,141,87,.10), transparent 42%),
@@ -379,7 +379,8 @@
     <h4>Смотреть</h4>
     <ul>
       <li>Кликните по карточке — подробности о человеке и его родственниках.</li>
-      <li>Колесо мыши — приблизить/отдалить; перетаскивание — двигать древо.</li>
+      <li>Колесо мыши — приблизить/отдалить; перетаскивание мышью или одним пальцем — двигать древо.</li>
+      <li>На телефоне: разведите или сведите два пальца (щипок) — приблизить/отдалить.</li>
       <li>Поле поиска вверху — найти по ФИО (фамилия, имя, отчество, урождённая фамилия) или по городу/региону; Enter — приблизиться к найденным.</li>
       <li>Кнопка «Фамилии» вверху — выбрать фамилию и подсветить всех её носителей (урождённые — розовой рамкой).</li>
       <li>Кнопки «Кровные» и «Гипотезы» — включить/выключить подсветку.</li>
@@ -1456,19 +1457,75 @@ function centerOn(id) {
   setTimeout(() => world.classList.remove('smooth'), 480);
 }
 
-/* Перетаскивание холста + клик по карточке */
+/* Перетаскивание холста, клик по карточке и масштаб двумя пальцами */
+const activePointers = new Map();
 let drag = null;
+let pinch = null;
 let moved = false;
+let gestureBlocked = false;
+
+function startPinch() {
+  const pts = [...activePointers.values()].slice(0, 2);
+  if (pts.length < 2) return;
+  const a = pts[0], b = pts[1];
+  const dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+  const rect = viewport.getBoundingClientRect();
+  const mx = (a.x + b.x) / 2 - rect.left;
+  const my = (a.y + b.y) / 2 - rect.top;
+  const k = view.k || 1;
+  pinch = {
+    dist,
+    k,
+    worldX: (mx - view.x) / k,
+    worldY: (my - view.y) / k
+  };
+  drag = null;
+  moved = true;
+  gestureBlocked = true;
+  world.classList.remove('smooth');
+  viewport.classList.add('grabbing');
+}
+
+function updatePinch() {
+  if (!pinch) return;
+  const pts = [...activePointers.values()].slice(0, 2);
+  if (pts.length < 2) return;
+  const a = pts[0], b = pts[1];
+  const dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+  const rect = viewport.getBoundingClientRect();
+  const mx = (a.x + b.x) / 2 - rect.left;
+  const my = (a.y + b.y) / 2 - rect.top;
+  const k = Math.min(2.6, Math.max(0.25, pinch.k * dist / pinch.dist));
+  view.k = k;
+  view.x = mx - pinch.worldX * k;
+  view.y = my - pinch.worldY * k;
+  applyView();
+}
 
 viewport.addEventListener('pointerdown', e => {
-  if (e.button !== 0) return;
-  drag = { sx: e.clientX, sy: e.clientY, ox: view.x, oy: view.y };
-  moved = false;
-  viewport.setPointerCapture(e.pointerId);
-  viewport.classList.add('grabbing');
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  try { viewport.setPointerCapture(e.pointerId); } catch (_) {}
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (activePointers.size === 1) {
+    drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: view.x, oy: view.y };
+    pinch = null;
+    moved = false;
+    gestureBlocked = false;
+    world.classList.remove('smooth');
+    viewport.classList.add('grabbing');
+  } else {
+    startPinch();
+  }
 });
+
 viewport.addEventListener('pointermove', e => {
-  if (!drag) return;
+  if (!activePointers.has(e.pointerId)) return;
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (activePointers.size >= 2) {
+    updatePinch();
+    return;
+  }
+  if (!drag || e.pointerId !== drag.id) return;
   const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
   if (!moved && Math.abs(dx) + Math.abs(dy) > 4) moved = true;
   if (moved) {
@@ -1477,22 +1534,53 @@ viewport.addEventListener('pointermove', e => {
     applyView();
   }
 });
-function endDrag(e) {
-  if (!drag) return;
-  const wasMoved = moved;
+
+function endPointer(e) {
+  if (!activePointers.has(e.pointerId)) return;
+  activePointers.delete(e.pointerId);
+  try { viewport.releasePointerCapture(e.pointerId); } catch (_) {}
+
+  if (activePointers.size >= 2) {
+    /* Осталось два и более пальца — пересчитываем щипок от текущего положения */
+    startPinch();
+    return;
+  }
+  if (activePointers.size === 1) {
+    /* После щипка не даём оставшемуся пальцу дёрнуть холст или открыть карточку */
+    if (pinch || gestureBlocked) {
+      pinch = null;
+      drag = null;
+      moved = true;
+      gestureBlocked = true;
+      return;
+    }
+    return;
+  }
+
+  /* Все пальцы подняты */
+  const wasClick = !moved && !gestureBlocked && e.type === 'pointerup';
+  const px = e.clientX, py = e.clientY;
   drag = null;
+  pinch = null;
   moved = false;
+  gestureBlocked = false;
   viewport.classList.remove('grabbing');
-  if (!wasMoved && e.type === 'pointerup') {
-    const el = document.elementFromPoint(e.clientX, e.clientY);
+
+  if (wasClick) {
+    const el = document.elementFromPoint(px, py);
     const card = el && el.closest('.card');
     if (card) selectPerson(card.dataset.id);
     else if (panel.classList.contains('open')) closePanel();
     else if (activeSurname) { activeSurname = null; applyBloodHighlight(); }
   }
 }
-viewport.addEventListener('pointerup', endDrag);
-viewport.addEventListener('pointercancel', endDrag);
+viewport.addEventListener('pointerup', endPointer);
+viewport.addEventListener('pointercancel', endPointer);
+
+/* Запрещаем браузерный жест масштабирования страницы на области древа (Safari/iOS) */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
+  viewport.addEventListener(ev, e => e.preventDefault(), { passive: false });
+});
 
 /* Колесо мыши — масштаб к курсору */
 viewport.addEventListener('wheel', e => {
