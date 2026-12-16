@@ -46,14 +46,36 @@
     font-family:Georgia,"Times New Roman",serif;
     font-size:21px;letter-spacing:.02em;line-height:1.1;white-space:nowrap;
   }
-  .brand-sub{font-size:10px;color:var(--muted);letter-spacing:.045em;text-transform:uppercase;margin-top:2px;white-space:normal;line-height:1.3;max-width:100%}
-  .surname-chip{appearance:none;-webkit-appearance:none;background:none;border:0;padding:0 1px;margin:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;line-height:inherit;cursor:pointer;border-radius:3px;transition:color .15s,background .15s}
-  .surname-chip:hover{color:#6f5327;text-decoration:underline;text-underline-offset:2px}
+  .brand-sub{font-size:10.5px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;max-width:100%}
+  /* Выбор фамилии: компактная кнопка + всплывающий список */
+  .surname-picker{position:relative;flex:0 0 auto}
+  .surname-toggle{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--border);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+  .surname-toggle:hover{background:#f3ecdf}
+  .surname-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .surname-toggle.has-active{border-color:var(--gold);background:#fbf4e4;color:#6f5327;font-weight:600}
+  .surname-toggle-label{font-weight:600}
+  .surname-toggle.has-active .surname-toggle-label{display:none}
+  .surname-toggle-current{display:none;max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .surname-toggle.has-active .surname-toggle-current{display:inline-block}
+  .surname-caret{font-size:10px;color:var(--muted);line-height:1;transform:translateY(1px);transition:transform .15s}
+  .surname-toggle[aria-expanded="true"] .surname-caret{transform:rotate(180deg) translateY(-1px)}
+  .surname-pop{position:absolute;top:calc(100% + 8px);right:0;width:min(460px,calc(100vw - 24px));max-height:min(70vh,540px);overflow-y:auto;z-index:45;background:var(--paper);border:1px solid var(--border);border-radius:14px;padding:14px 14px 12px;box-shadow:0 18px 50px -18px rgba(60,40,20,.45)}
+  .surname-pop[hidden]{display:none}
+  .surname-pop-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .surname-pop-close{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:6px}
+  .surname-pop-close:hover{background:#f1e9da;color:var(--ink)}
+  .surname-pop-section + .surname-pop-section{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+  .surname-pop-title{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+  .surname-list{display:flex;flex-wrap:wrap;gap:6px}
+  .surname-chip{appearance:none;-webkit-appearance:none;border:1px solid var(--border);background:#fff;border-radius:999px;padding:5px 10px;margin:0;font:inherit;font-size:12px;line-height:1.2;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .15s,border-color .15s,color .15s}
+  .surname-chip:hover{background:#f7efe0;border-color:var(--gold);color:#6f5327}
   .surname-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-  .surname-chip.active{color:#6f5327;font-weight:700;background:#efe4cf;box-shadow:0 0 0 2px #efe4cf}
-  .surname-chip.maiden-name{text-decoration:underline dotted rgba(168,87,111,.55);text-underline-offset:2px}
-  .surname-chip.maiden-name:hover{text-decoration:underline solid #6f5327}
-  .surname-sep{opacity:.7;margin:0 2px;user-select:none}
+  .surname-chip.active{background:#efe4cf;border-color:var(--gold);color:#6f5327;font-weight:700;box-shadow:0 0 0 1px var(--gold) inset}
+  .surname-chip.maiden-name{border-style:dashed;border-color:rgba(168,87,111,.5)}
+  .surname-chip.maiden-name:hover{border-color:var(--female);color:#8b3f57}
+  .surname-chip.maiden-name.active{background:#f8e7ec;border-color:var(--female);color:#8b3f57;box-shadow:0 0 0 1px var(--female) inset}
+  .surname-n{font-size:10px;font-weight:400;color:var(--muted)}
+  .surname-chip.active .surname-n{color:inherit;opacity:.8}
   .topbar-right{display:flex;align-items:center;gap:18px;flex-wrap:nowrap;flex:0 0 auto}
   .stats{
     font-size:13px;color:var(--muted);white-space:nowrap;
@@ -64,9 +86,11 @@
   .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
   .dot.m{background:var(--male)}
   .dot.f{background:var(--female)}
-  @media (max-width:900px){.legend,.stats{display:none}}
-  @media (max-width:760px){:root{--header-h:84px}}
-  @media (max-width:640px){:root{--header-h:96px}.brand-title{font-size:17px}.brand-sub{font-size:9px;letter-spacing:.03em;line-height:1.25}}
+  @media (max-width:1220px){.legend,.stats{display:none}}
+  @media (max-width:760px){.topbar{padding:0 16px;gap:12px}.topbar-right{gap:10px}.brand-title{font-size:19px}.brand-sub{font-size:9.5px}.surname-toggle{padding:0 10px}.surname-toggle-current{max-width:80px}}
+  @media (max-width:640px){.topbar{padding:0 14px;gap:10px}.brand-title{font-size:17px}.brand-sub{font-size:9px}}
+  @media (max-width:520px){.topbar{padding:0 10px;gap:8px}.brand-icon{display:none}.brand-title{font-size:16px}.brand-sub{display:none}.topbar-right{gap:6px}.surname-toggle{padding:0 9px;height:30px;font-size:12px}.surname-toggle-current{max-width:58px}.surname-pop{position:fixed;left:10px;right:10px;top:calc(var(--header-h) - 2px);width:auto}}
+  @media (max-width:430px){.topbar{padding:0 8px;gap:6px}.topbar-right{gap:4px}.brand-title{font-size:15px}.surname-toggle{padding:0 8px}.surname-toggle-current{max-width:46px}}
 
   /* ---------- Холст ---------- */
   #viewport{
@@ -124,12 +148,14 @@
   body.hide-hypo .card.hypo{display:none}
   body.hide-hypo .hypo-link{display:none}
   .search-box{display:flex;align-items:center;gap:3px;background:var(--paper);border:1px solid var(--border);border-radius:999px;padding:3px 4px 3px 12px;flex:0 0 auto}
-  .search-box input{border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:var(--ink);width:150px}
+  .search-box input{border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:var(--ink);width:205px}
   .search-box input::placeholder{color:var(--muted)}
   .search-count{font-size:12px;color:#3a8a72;white-space:nowrap;min-width:14px;text-align:center}
   .search-box .clear{border:0;background:transparent;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;padding:2px 7px;border-radius:50%}
   .search-box .clear:hover{background:#f1e9da;color:var(--ink)}
-  @media (max-width:760px){.search-box input{width:96px}.search-count{display:none}}
+  @media (max-width:760px){.search-box input{width:120px}.search-count{display:none}}
+  @media (max-width:520px){.search-box input{width:82px;font-size:12px}}
+  @media (max-width:430px){.search-box{padding:3px 2px 3px 7px}.search-box input{width:64px}}
   .card-head{display:flex;align-items:center;gap:9px;height:34px;flex:0 0 auto}
   .monogram{
     width:34px;height:34px;border-radius:50%;flex:0 0 auto;
@@ -282,12 +308,33 @@
     </svg>
     <div>
       <div class="brand-title">Родословное древо</div>
-      <div class="brand-sub" id="brandSub">Осиевские · Соповы · Галкины · Поликановы · Скоблики · Крыжановские · Ковалёвы · Кутаковы · Фисенко · Асташевичи · Войниловичи · Войцеховичи · Зиневичи · Савенко · Байковы · Бицинэ · Большаковы · Кикоть · Козловы · Красновы · Лошицкие · Телины · Редьковы · Беляк · Медведевы · Гаркуша · Регентовы · Ташлыковы · Бажины</div>
+      <div class="brand-sub" id="brandSub">29 фамилий · 106 человек</div>
     </div>
   </div>
   <div class="topbar-right">
+    <div class="surname-picker" id="surnamePicker">
+      <button type="button" class="surname-toggle" id="surnameToggle" aria-haspopup="true" aria-expanded="false" title="Подсветить всех с выбранной фамилией">
+        <span class="surname-toggle-label">Фамилии</span>
+        <span class="surname-toggle-current" id="surnameCurrent"></span>
+        <span class="surname-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="surname-pop" id="surnamePop" hidden>
+        <div class="surname-pop-head">
+          <span>Подсветить всех с фамилией</span>
+          <button type="button" class="surname-pop-close" id="surnamePopClose" aria-label="Закрыть список фамилий" title="Закрыть">×</button>
+        </div>
+        <div class="surname-pop-section">
+          <div class="surname-pop-title"><span>Фамилии в древе</span><span id="surnameMainCount"></span></div>
+          <div class="surname-list" id="surnameListMain"></div>
+        </div>
+        <div class="surname-pop-section">
+          <div class="surname-pop-title"><span>Урождённые (по рождению)</span></div>
+          <div class="surname-list" id="surnameListMaiden"></div>
+        </div>
+      </div>
+    </div>
     <div class="search-box">
-      <input id="searchInput" type="text" placeholder="Город / регион…" autocomplete="off" />
+      <input id="searchInput" type="text" placeholder="ФИО или город / регион…" aria-label="Поиск по ФИО или городу/региону" title="Поиск по ФИО (фамилия, имя, отчество, девичья фамилия) или по городу/региону" autocomplete="off" />
       <span class="search-count" id="searchCount"></span>
       <button class="clear" id="clearSearch" title="Очистить" aria-label="Очистить поиск" style="display:none">×</button>
     </div>
@@ -323,7 +370,7 @@
   <button id="helpBtn" title="Справка — как пользоваться древом">Помощь</button>
 </div>
 
-<div class="hint" id="hint">Клик по карточке — подробности и подсветка кровных · клик по фамилии в шапке — все однофамильцы, розовая рамка — урождённые · колесо мыши — масштаб</div>
+<div class="hint" id="hint">Клик по карточке — подробности и кровные · поиск — ФИО или город · кнопка «Фамилии» — все однофамильцы (розовая рамка — урождённые) · колесо — масштаб</div>
 
 <div class="help-overlay" id="helpOverlay">
   <div class="help-box">
@@ -333,7 +380,8 @@
     <ul>
       <li>Кликните по карточке — подробности о человеке и его родственниках.</li>
       <li>Колесо мыши — приблизить/отдалить; перетаскивание — двигать древо.</li>
-      <li>Поле «Город / регион» вверху — найти всех из одного места (Enter — приблизиться).</li>
+      <li>Поле поиска вверху — найти по ФИО (фамилия, имя, отчество, урождённая фамилия) или по городу/региону; Enter — приблизиться к найденным.</li>
+      <li>Кнопка «Фамилии» вверху — выбрать фамилию и подсветить всех её носителей (урождённые — розовой рамкой).</li>
       <li>Кнопки «Кровные» и «Гипотезы» — включить/выключить подсветку.</li>
     </ul>
     <h4>Добавить или уточнить себя / родственника</h4>
@@ -978,14 +1026,18 @@ function bloodSetOf(id) {
   return blood;
 }
 
+function normalizeSearchText(s) {
+  return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[.,;:()]/g, ' ').replace(/\s+/g, ' ').trim();
+}
 function searchHits() {
-  const q = activeSearch.trim().toLowerCase();
+  const q = normalizeSearchText(activeSearch);
   const hits = new Set();
   if (!q) return hits;
+  const tokens = q.split(' ').filter(Boolean);
   DATA.people.forEach(p => {
     if (!showHypo && p.hypothesis) return;
-    const hay = ((p.place || '') + ' ' + (p.bio || '')).toLowerCase();
-    if (hay.includes(q)) hits.add(p.id);
+    const hay = normalizeSearchText([p.surname, p.name, p.patronymic, p.maiden, p.place].filter(Boolean).join(' '));
+    if (tokens.every(t => hay.includes(t))) hits.add(p.id);
   });
   return hits;
 }
@@ -1004,8 +1056,9 @@ function applyBloodHighlight() {
     ch.classList.toggle('active', on);
     ch.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  updateSurnameControls();
 
-  /* Режим 0: поиск по городу/региону */
+  /* Режим 0: поиск по ФИО или городу/региону */
   if (activeSearch) {
     const hits = searchHits();
     cards.forEach(c => {
@@ -1233,26 +1286,76 @@ function renderPanel(id) {
 }
 
 function renderSurnameLinks() {
-  const host = document.getElementById('brandSub');
-  if (!host) return;
+  const mainHost = document.getElementById('surnameListMain');
+  const maidenHost = document.getElementById('surnameListMaiden');
+  if (!mainHost || !maidenHost) return;
   const known = new Set(SURNAME_GROUPS.flatMap(g => g.surnames));
   const allForms = DATA.people.flatMap(p => [p.surname, p.maiden]).filter(Boolean);
   const extra = [...new Set(allForms.filter(s => !known.has(s)))];
   const groups = [...SURNAME_GROUPS, ...extra.map(s => ({ label: s, surnames: [s], maidenOnly: true }))];
-  host.innerHTML = groups.map((g, i) => {
+  const mainGroups = groups.filter(g => !g.maidenOnly);
+  const maidenGroups = groups.filter(g => g.maidenOnly);
+  const chipHtml = g => {
     const m = surnameMatches(g.label);
     const parts = [];
     if (m.primary.size) parts.push(`всего: ${m.primary.size}`);
     if (m.born.size) parts.push(`по рождению: ${m.born.size}`);
     if (!parts.length) parts.push('0');
+    const total = m.primary.size + m.born.size;
     const cls = g.maidenOnly ? 'surname-chip maiden-name' : 'surname-chip';
     const prefix = g.maidenOnly ? 'Фамилия по рождению' : 'Подсветить всех';
-    return `${i ? '<span class="surname-sep" aria-hidden="true">·</span>' : ''}<button type="button" class="${cls}" data-surname="${g.label}" aria-pressed="false" title="${prefix}: ${g.label} (${parts.join(', ')})">${g.label}</button>`;
-  }).join('');
+    return `<button type="button" class="${cls}" data-surname="${g.label}" aria-pressed="false" title="${prefix}: ${g.label} (${parts.join(', ')})">${g.label}<span class="surname-n">${total}</span></button>`;
+  };
+  mainHost.innerHTML = mainGroups.map(chipHtml).join('');
+  maidenHost.innerHTML = maidenGroups.map(chipHtml).join('');
+  const countEl = document.getElementById('surnameMainCount');
+  if (countEl) countEl.textContent = mainGroups.length ? `${mainGroups.length}` : '';
+  const sub = document.getElementById('brandSub');
+  if (sub) sub.textContent = `${groups.length} фамилий · ${DATA.people.length} человек`;
+  updateSurnameControls();
+}
+
+function updateSurnameControls() {
+  const toggle = document.getElementById('surnameToggle');
+  const cur = document.getElementById('surnameCurrent');
+  if (!toggle) return;
+  toggle.classList.toggle('has-active', !!activeSurname);
+  if (cur) cur.textContent = activeSurname || '';
+  toggle.setAttribute('aria-label', activeSurname
+    ? `Выбрана фамилия ${activeSurname}. Открыть список фамилий`
+    : 'Открыть список фамилий для подсветки');
+}
+
+function openSurnamePop() {
+  const pop = document.getElementById('surnamePop');
+  const toggle = document.getElementById('surnameToggle');
+  if (!pop || !toggle) return;
+  pop.hidden = false;
+  toggle.setAttribute('aria-expanded', 'true');
+}
+function closeSurnamePop() {
+  const pop = document.getElementById('surnamePop');
+  const toggle = document.getElementById('surnameToggle');
+  if (!pop || !toggle) return;
+  pop.hidden = true;
+  toggle.setAttribute('aria-expanded', 'false');
+}
+function toggleSurnamePop() {
+  const pop = document.getElementById('surnamePop');
+  if (!pop) return;
+  if (pop.hidden) openSurnamePop(); else closeSurnamePop();
+}
+
+function clearSearchState() {
+  activeSearch = '';
+  const el = document.getElementById('searchInput');
+  if (el) el.value = '';
+  updateSearchCount();
 }
 
 function setSurnameFilter(label) {
   activeSurname = activeSurname === label ? null : label;
+  if (activeSurname) clearSearchState();
   selectedId = null;
   document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
   panel.classList.remove('open');
@@ -1263,6 +1366,8 @@ function setSurnameFilter(label) {
 
 function selectPerson(id) {
   activeSurname = null;
+  clearSearchState();
+  closeSurnamePop();
   selectedId = id;
   document.querySelectorAll('.card').forEach(c =>
     c.classList.toggle('selected', c.dataset.id === id));
@@ -1418,7 +1523,7 @@ hypoBtnEl.addEventListener('click', () => {
   fitView();
 });
 
-/* Поиск по городу / региону */
+/* Поиск по ФИО или городу / региону */
 const searchInputEl = document.getElementById('searchInput');
 const searchCountEl = document.getElementById('searchCount');
 const clearSearchEl = document.getElementById('clearSearch');
@@ -1431,6 +1536,7 @@ searchInputEl.addEventListener('input', () => {
   activeSearch = searchInputEl.value;
   if (activeSearch.trim()) {
     activeSurname = null;
+    closeSurnamePop();
     selectedId = null;
     document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
     panel.classList.remove('open');
@@ -1446,10 +1552,8 @@ searchInputEl.addEventListener('keydown', e => {
   }
 });
 clearSearchEl.addEventListener('click', () => {
-  searchInputEl.value = '';
-  activeSearch = '';
+  clearSearchState();
   applyBloodHighlight();
-  updateSearchCount();
   fitView();
 });
 updateSearchCount();
@@ -1465,20 +1569,28 @@ document.getElementById('helpClose').addEventListener('click', () => helpOverlay
 document.getElementById('helpDone').addEventListener('click', () => helpOverlayEl.classList.remove('open'));
 helpOverlayEl.addEventListener('click', e => { if (e.target === helpOverlayEl) helpOverlayEl.classList.remove('open'); });
 
-/* Клик по фамилии в шапке — подсветка всех однофамильцев */
-const brandSubEl = document.getElementById('brandSub');
-if (brandSubEl) brandSubEl.addEventListener('click', e => {
-  const chip = e.target.closest('.surname-chip');
-  if (!chip) return;
-  setSurnameFilter(chip.dataset.surname);
-});
+/* Кнопка «Фамилии»: всплывающий список и подсветка всех однофамильцев */
+const surnameToggleEl = document.getElementById('surnameToggle');
+const surnamePopEl = document.getElementById('surnamePop');
+if (surnameToggleEl && surnamePopEl) {
+  surnameToggleEl.addEventListener('click', toggleSurnamePop);
+  surnamePopEl.addEventListener('click', e => {
+    const chip = e.target.closest('.surname-chip');
+    if (chip) { setSurnameFilter(chip.dataset.surname); closeSurnamePop(); return; }
+    if (e.target.closest('#surnamePopClose')) closeSurnamePop();
+  });
+  document.addEventListener('click', e => {
+    if (!surnamePopEl.hidden && !e.target.closest('#surnamePicker')) closeSurnamePop();
+  });
+}
 
-/* Закрытие панели по Esc; Esc также снимает поиск и подсветку по фамилии */
+/* Закрытие панели по Esc; Esc также закрывает список фамилий, снимает поиск и подсветку */
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (helpOverlayEl.classList.contains('open')) { helpOverlayEl.classList.remove('open'); return; }
+  if (surnamePopEl && !surnamePopEl.hidden) { closeSurnamePop(); return; }
   if (panel.classList.contains('open')) closePanel();
-  else if (activeSearch) { activeSearch = ''; searchInputEl.value = ''; applyBloodHighlight(); updateSearchCount(); }
+  else if (activeSearch) { clearSearchState(); applyBloodHighlight(); }
   else if (activeSurname) { activeSurname = null; applyBloodHighlight(); }
 });
 
