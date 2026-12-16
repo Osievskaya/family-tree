@@ -116,6 +116,19 @@
   .card.maiden-hit:not(.selected){border-color:rgba(168,87,111,.85);box-shadow:0 0 0 2px rgba(168,87,111,.28),0 8px 18px -10px rgba(60,40,20,.22)}
   .card.faded{opacity:.15;filter:grayscale(.75);box-shadow:none}
   .card.faded:hover{transform:none;box-shadow:none}
+  .card.hypo{border-style:dashed;border-color:rgba(176,141,87,.8)}
+  .card.hypo::after{content:"гипотеза";position:absolute;right:8px;top:7px;z-index:1;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:#8a6a35;background:#f6eeda;border:1px solid #e2d2ab;border-radius:999px;padding:1px 7px;pointer-events:none}
+  .hypo-banner{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:8px 10px 8px 12px;border-radius:10px;background:#fbf3df;border:1px solid #e7d5ab;font-size:12.5px;color:#7a5c2e}
+  .card.search-hit:not(.selected){border-color:#3a8a72;box-shadow:0 0 0 2px rgba(58,138,114,.32),0 8px 18px -10px rgba(60,40,20,.22)}
+  body.hide-hypo .card.hypo{display:none}
+  body.hide-hypo .hypo-link{display:none}
+  .search-box{display:flex;align-items:center;gap:3px;background:var(--paper);border:1px solid var(--border);border-radius:999px;padding:3px 4px 3px 12px;flex:0 0 auto}
+  .search-box input{border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:var(--ink);width:150px}
+  .search-box input::placeholder{color:var(--muted)}
+  .search-count{font-size:12px;color:#3a8a72;white-space:nowrap;min-width:14px;text-align:center}
+  .search-box .clear{border:0;background:transparent;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;padding:2px 7px;border-radius:50%}
+  .search-box .clear:hover{background:#f1e9da;color:var(--ink)}
+  @media (max-width:760px){.search-box input{width:96px}.search-count{display:none}}
   .card-head{display:flex;align-items:center;gap:9px;height:34px;flex:0 0 auto}
   .monogram{
     width:34px;height:34px;border-radius:50%;flex:0 0 auto;
@@ -260,6 +273,11 @@
     </div>
   </div>
   <div class="topbar-right">
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="Город / регион…" autocomplete="off" />
+      <span class="search-count" id="searchCount"></span>
+      <button class="clear" id="clearSearch" title="Очистить" aria-label="Очистить поиск" style="display:none">×</button>
+    </div>
     <div class="legend">
       <span><i class="dot m"></i>мужская линия</span>
       <span><i class="dot f"></i>женская линия</span>
@@ -286,6 +304,7 @@
   <button id="zoomOut" title="Уменьшить">−</button>
   <button id="zoomIn" title="Увеличить">+</button>
   <button id="bloodBtn" class="active" title="Подсвечивать кровных родственников при выборе карточки">Кровные</button>
+  <button id="hypoBtn" class="active" title="Показывать гипотетических дальних родственников">Гипотезы</button>
   <button id="fitBtn" class="fit" title="Поместить древо в окно">Всё древо</button>
 </div>
 
@@ -600,7 +619,49 @@ const DATA = {
       birth: '05.03.199?', death: '', sex: 'F', place: 'Саки, Крым',
       bio: 'Дочь Сергея и Ольги Соповых; домашнее имя — Настя. Точный год рождения неизвестен (1990-е)' },
     { id: 'andrey_s', surname: 'Сопов', name: 'Андрей', patronymic: '', maiden: '',
-      birth: '', death: '', sex: 'M', place: '', bio: 'Сын Сергея и Ольги Соповых' }
+      birth: '', death: '', sex: 'M', place: '', bio: 'Сын Сергея и Ольги Соповых' },
+
+    /* --- ГИПОТЕЗЫ: дальние родственники (16.12.2026, требуют подтверждения) --- */
+    { id: 'galkin_ilya', surname: 'Галкин', name: 'Илья', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'M', place: 'Харабали (Астраханская обл.), предположительно',
+      hypothesis: true,
+      bio: 'ГИПОТЕЗА. Отец Павла Ильича Галкина (имя восстановлено по отчеству «Ильич»). Предположительно из Харабали, где фамилия Галкиных — старожильческая. Родство с другими харабалинскими Галкиными (Никита, Пётр) не доказано — проверить по метрикам Харабали (ГААО)' },
+    { id: 'galkin_nikita', surname: 'Галкин', name: 'Никита', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'M', place: 'Харабали (Астраханская обл.)',
+      hypothesis: true,
+      bio: 'ГИПОТЕЗА. Рыбак; отец Героя Советского Союза Ивана Никитовича Галкина (имя восстановлено по отчеству). Вероятный брат/родич Ильи Галкина (отца нашего Павла Ильича). Родство не доказано' },
+    { id: 'galkin_ivan_gs', surname: 'Галкин', name: 'Иван', patronymic: 'Никитович (Никитич)', maiden: '',
+      birth: '08.03.1924', death: '23.10.1969', sex: 'M', place: 'с. Харабали, Астраханская обл.',
+      hypothesis: true,
+      bio: 'ГИПОТЕЗА (дальний родственник). Герой Советского Союза (17.10.1943, за форсирование Днепра): командир отделения 6-й роты 212-го гв. сп 75-й гв. сд, гв. сержант. Родился в семье рыбака Никиты Галкина; на фронте с 04.09.1943. Похоронен в г. Харабали (в городском саду — бюст). По возрасту и месту (Харабали) — вероятный двоюродный/троюродный брат нашего Павла Ильича Галкина. Родство требует подтверждения по метрикам Харабали' },
+    { id: 'galkin_petr', surname: 'Галкин', name: 'Пётр', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'M', place: 'Харабали, ул. Кирова, 46 (по карточке сына)',
+      hypothesis: true,
+      bio: 'ГИПОТЕЗА. Отец Кузьмы Петровича Галкина (имя восстановлено по отчеству). Вероятный брат/родич Ильи и Никиты Галкиных. Родство не доказано' },
+    { id: 'galkin_kuzma', surname: 'Галкин', name: 'Кузьма', patronymic: 'Петрович', maiden: '',
+      birth: '1926', death: '11.04.1945', sex: 'M', place: 'с. Харабали, Астраханская обл.',
+      hypothesis: true,
+      bio: 'ГИПОТЕЗА (дальний родственник). Погиб 11.04.1945; отец — Пётр Галкин, адрес: Харабали, ул. Кирова, 46 (Виртуальная книга памяти Харабалинского района). Вероятный двоюродный/троюродный брат нашего Павла Ильича Галкина. Родство требует подтверждения' },
+    { id: 'galkin_pavel_grig', surname: 'Галкин', name: 'Павел', patronymic: 'Григорьевич', maiden: '',
+      birth: '1896', death: '', sex: 'M', place: 'с. Харабали, Астраханская обл.',
+      hypothesis: true,
+      bio: 'ГИПОТЕЗА (дальний родственник). Крестьянин с. Харабали; раскулачен в 1930 г., реабилитирован в 1995 г. (Книга памяти Астраханской обл.). Поколение дедов — вероятный брат/двоюродный брат Ильи, Никиты и Петра Галкиных. Родство не доказано' },
+    { id: 'kryzhanovsky_georgy', surname: 'Крыжановский', name: 'Георгий', patronymic: 'Алексеевич', maiden: '',
+      birth: '1869', death: '', sex: 'M', place: 'род. Подольская губ. (Винницкая обл., Украина); жил в п. Архара, Амурская обл.',
+      hypothesis: true,
+      bio: 'ГИПОТЕЗА (дальний родственник). Крестьянин; жил в п. Архара (Архаринский р-н Амурской обл.), арестован 28.07.1929 по ст. 58-10, осуждён ОС ОГПУ 23.12.1929 (3 года лишения прав проживания). Книга памяти Амурской обл. Украинское происхождение (Подолия) + Амурская обл. — та же траектория, что у ветви Ивана Ивановича (Яновича). Вероятный родственник поколения патриарха; родство не доказано' },
+    { id: 'regentov_viktor', surname: 'Регентов', name: 'Виктор', patronymic: 'Пименович', maiden: '',
+      birth: '1912', death: '', sex: 'M', place: 'с. Аркадьевка, Амурская обл.',
+      hypothesis: true,
+      bio: 'ГИПОТЕЗА (дальний родственник по линии Регентовых). Начальник разъезда Торманчукан ДВЖД; арестован 31.01.1943, приговорён к ВМН (13.03.1943 заменено на 10 лет ИТЛ), реабилитирован 30.06.1992. Книга памяти Хабаровского края. Регентовы жили в Архаринском р-не Амурской обл. — соседнем с Бурейским, где жили наши Крыжановские; зацепка для линии «Регентовы → Крыжановские» (Ульяна Федосовна — урожд. Регентова). Родство не доказано' },
+    { id: 'osievsky_ivan', surname: 'Осиевский', name: 'Иван', patronymic: 'Станиславович', maiden: '',
+      birth: '1906', death: '', sex: 'M', place: 'Лодзинское воев., дер. Зарки (Польша)',
+      hypothesis: true,
+      bio: 'ГИПОТЕЗА (слабая: однофамилец редкой фамилии). Репрессирован («Открытый список»). Западный ареал, как и наша ветвь (Минская обл.); фамилия Осиевский редкая. Родство не доказано — проверить по метрикам' },
+    { id: 'osievsky_vladimir', surname: 'Осиевский', name: 'Владимир', patronymic: 'Антонович', maiden: '',
+      birth: '1921', death: '', sex: 'M', place: 'Ровенская обл., Дубновский р-н, Подгайцы (Украина)',
+      hypothesis: true,
+      bio: 'ГИПОТЕЗА (слабая: однофамилец редкой фамилии). Репрессирован («Открытый список»). Западный ареал; родство не доказано' }
   ],
   families: [
     { id: 'fam_kr_ivan', husband: 'kryzhanovsky_ivan', wife: 'ulyana_kr', children: ['baikova_vera', 'anna_telina', 'maria_redkova'], marriage: '', place: '' },
@@ -644,7 +705,11 @@ const DATA = {
     { id: 'fam_maria', husband: 'kovalev_petr', wife: 'maria', children: ['pavel', 'evgeny'], marriage: '', place: '' },
     { id: 'fam_tatyana_sopova', husband: '', wife: 'tatyana_sopova', children: ['sergey', 'yaroslav'], marriage: '', place: '' },
     { id: 'fam_sergey', husband: 'sergey', wife: 'olga_s', children: ['nastya', 'andrey_s'], marriage: '', place: '' },
-    { id: 'fam_yaroslav', husband: 'yaroslav', wife: 'tatyana_s', children: ['egor'], marriage: '', place: '' }
+    { id: 'fam_yaroslav', husband: 'yaroslav', wife: 'tatyana_s', children: ['egor'], marriage: '', place: '' },
+    /* ГИПОТЕЗЫ: семьи дальних родственников */
+    { id: 'fam_galkin_ilya', husband: 'galkin_ilya', wife: '', children: ['pavel_ilyich'], marriage: '', place: '' },
+    { id: 'fam_galkin_nikita', husband: 'galkin_nikita', wife: '', children: ['galkin_ivan_gs'], marriage: '', place: '' },
+    { id: 'fam_galkin_petr', husband: 'galkin_petr', wife: '', children: ['galkin_kuzma'], marriage: '', place: '' }
   ]
 };
 
@@ -685,7 +750,7 @@ const SURNAME_GROUPS = [
   { label: 'Беляк', surnames: ['Беляк'], maidenOnly: true },
   { label: 'Медведевы', surnames: ['Медведев', 'Медведева'], maidenOnly: true },
   { label: 'Гаркуша', surnames: ['Гаркуша'], maidenOnly: true },
-  { label: 'Регентовы', surnames: ['Регентов', 'Регентова'], maidenOnly: true },
+  { label: 'Регентовы', surnames: ['Регентов', 'Регентова'] },
   { label: 'Ташлыковы', surnames: ['Ташлыков', 'Ташлыкова'], maidenOnly: true },
   { label: 'Бажины', surnames: ['Бажин', 'Бажина'], maidenOnly: true }
 ];
@@ -1192,9 +1257,14 @@ const statsEl = document.getElementById('stats');
 
 let selectedId = null;
 let activeSurname = null;
+let activeSearch = '';
 let bloodMode = true;
+let showHypo = true;
 let view = { x: 0, y: 0, k: 1 };
 let LAYOUT = null;
+
+/* Гипотетические дальние родственники (пометка «гипотеза») */
+const HYPO_IDS = new Set(DATA.people.filter(p => p.hypothesis).map(p => p.id));
 
 /* ====================== КРОВНЫЕ РОДСТВЕННИКИ ======================
    Кровные родственники — предки, потомки, братья/сёстры, племянники,
@@ -1231,13 +1301,25 @@ function bloodSetOf(id) {
   return blood;
 }
 
+function searchHits() {
+  const q = activeSearch.trim().toLowerCase();
+  const hits = new Set();
+  if (!q) return hits;
+  DATA.people.forEach(p => {
+    if (!showHypo && p.hypothesis) return;
+    const hay = ((p.place || '') + ' ' + (p.bio || '')).toLowerCase();
+    if (hay.includes(q)) hits.add(p.id);
+  });
+  return hits;
+}
+
 function applyBloodHighlight() {
   const cards = document.querySelectorAll('.card');
   const paths = document.querySelectorAll('#links path');
   const badges = document.querySelectorAll('.badge');
   const chips = document.querySelectorAll('.surname-chip');
 
-  cards.forEach(c => c.classList.remove('blood', 'maiden-hit', 'faded'));
+  cards.forEach(c => c.classList.remove('blood', 'maiden-hit', 'search-hit', 'faded'));
   paths.forEach(p => p.classList.remove('faded'));
   badges.forEach(b => b.classList.remove('faded'));
   chips.forEach(ch => {
@@ -1245,6 +1327,20 @@ function applyBloodHighlight() {
     ch.classList.toggle('active', on);
     ch.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+
+  /* Режим 0: поиск по городу/региону */
+  if (activeSearch) {
+    const hits = searchHits();
+    cards.forEach(c => {
+      const id = c.dataset.id;
+      c.classList.toggle('search-hit', hits.has(id));
+      c.classList.toggle('faded', !hits.has(id));
+    });
+    const inHits = el => (el.dataset.members || '').split(' ').some(m => hits.has(m));
+    paths.forEach(p => p.classList.toggle('faded', !inHits(p)));
+    badges.forEach(b => b.classList.toggle('faded', !inHits(b)));
+    return;
+  }
 
   /* Режим 1: выбрана фамилия в шапке — подсвечиваем всех её носителей;
      женщины, родившиеся с этой фамилией, но сменившие её, — розовой рамкой */
@@ -1336,7 +1432,7 @@ function renderAll() {
   /* Линии */
   svgEl.innerHTML = LAYOUT.links.map(l => {
     const d = l.points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-    return `<path d="${d}" class="${l.kind}" data-members="${(l.members || []).join(' ')}"/>`;
+    return `<path d="${d}" class="${l.kind}${(l.members || []).some(m => HYPO_IDS.has(m)) ? ' hypo-link' : ''}" data-members="${(l.members || []).join(' ')}"/>`;
   }).join('');
 
   /* Метки поколений */
@@ -1356,7 +1452,7 @@ function renderAll() {
     const dates = p.death
       ? `${p.birth || '?'} — ${p.death}`
       : (p.birth || 'даты неизвестны');
-    return `<div class="card ${p.sex}${p.id === selectedId ? ' selected' : ''}" data-id="${p.id}"
+    return `<div class="card ${p.sex}${p.hypothesis ? ' hypo' : ''}${p.id === selectedId ? ' selected' : ''}" data-id="${p.id}"
         style="left:${nd.x}px;top:${nd.y}px;width:${NODE_W}px;height:${NODE_H}px">
       <div class="card-head">
         <div class="monogram">${monogram(p)}</div>
@@ -1372,7 +1468,7 @@ function renderAll() {
 
   /* Бейджи (даты брака / символ союза) */
   badgesEl.innerHTML = LAYOUT.badges.map(b =>
-    `<div class="badge" data-members="${(b.members || []).join(' ')}" style="left:${b.x}px;top:${b.y}px">${b.text}</div>`
+    `<div class="badge${(b.members || []).some(m => HYPO_IDS.has(m)) ? ' hypo-link' : ''}" data-members="${(b.members || []).join(' ')}" style="left:${b.x}px;top:${b.y}px">${b.text}</div>`
   ).join('');
 
   /* Статистика */
@@ -1417,6 +1513,7 @@ function renderPanel(id) {
       </div>
     </div>
     <div class="p-divider"></div>
+    ${p.hypothesis ? `<div class="hypo-banner">⚠ Гипотеза — родство не подтверждено документально</div>` : ''}
     <div class="blood-banner" id="bloodBanner">
       <span>Кровных родственников: <b>${bloodSetOf(id).size - 1}</b></span>
       <button class="blood-btn" data-focus-blood="1" title="Приблизить крону кровных родственников">Показать ветвь</button>
@@ -1521,13 +1618,27 @@ panel.addEventListener('click', e => {
 function applyView() {
   world.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.k})`;
 }
+function visibleNodes() {
+  return LAYOUT.nodes.filter(n => {
+    const p = personById.get(n.id);
+    return showHypo || !p.hypothesis;
+  });
+}
 function fitView() {
   if (!LAYOUT) return;
+  const nodes = visibleNodes();
+  if (!nodes.length) return;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  nodes.forEach(n => {
+    minX = Math.min(minX, n.x); minY = Math.min(minY, n.y);
+    maxX = Math.max(maxX, n.x + NODE_W); maxY = Math.max(maxY, n.y + NODE_H);
+  });
+  const w = maxX - minX, h = maxY - minY;
   const vw = viewport.clientWidth, vh = viewport.clientHeight;
-  const k = Math.min(1.05, Math.min((vw - 36) / LAYOUT.width, (vh - 36) / LAYOUT.height));
+  const k = Math.min(1.05, Math.min((vw - 36) / w, (vh - 36) / h));
   view.k = Math.max(0.25, k);
-  view.x = (vw - LAYOUT.width * view.k) / 2;
-  view.y = (vh - LAYOUT.height * view.k) / 2;
+  view.x = (vw - w * view.k) / 2 - minX * view.k;
+  view.y = (vh - h * view.k) / 2 - minY * view.k;
   applyView();
 }
 /* Стартовый вид: если всё древо помещается — показываем целиком,
@@ -1621,6 +1732,50 @@ bloodBtnEl.addEventListener('click', () => {
   bloodBtnEl.classList.toggle('active', bloodMode);
   applyBloodHighlight();
 });
+const hypoBtnEl = document.getElementById('hypoBtn');
+hypoBtnEl.addEventListener('click', () => {
+  showHypo = !showHypo;
+  hypoBtnEl.classList.toggle('active', showHypo);
+  document.body.classList.toggle('hide-hypo', !showHypo);
+  applyBloodHighlight();
+  fitView();
+});
+
+/* Поиск по городу / региону */
+const searchInputEl = document.getElementById('searchInput');
+const searchCountEl = document.getElementById('searchCount');
+const clearSearchEl = document.getElementById('clearSearch');
+function updateSearchCount() {
+  const n = activeSearch.trim() ? searchHits().size : 0;
+  searchCountEl.textContent = n ? `${n}` : '';
+  clearSearchEl.style.display = activeSearch ? '' : 'none';
+}
+searchInputEl.addEventListener('input', () => {
+  activeSearch = searchInputEl.value;
+  if (activeSearch.trim()) {
+    activeSurname = null;
+    selectedId = null;
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+    panel.classList.remove('open');
+    panel.setAttribute('aria-hidden', 'true');
+  }
+  applyBloodHighlight();
+  updateSearchCount();
+});
+searchInputEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const hits = searchHits();
+    if (hits.size) focusPersonSet(hits);
+  }
+});
+clearSearchEl.addEventListener('click', () => {
+  searchInputEl.value = '';
+  activeSearch = '';
+  applyBloodHighlight();
+  updateSearchCount();
+  fitView();
+});
+updateSearchCount();
 
 /* Клик по фамилии в шапке — подсветка всех однофамильцев */
 const brandSubEl = document.getElementById('brandSub');
@@ -1630,10 +1785,11 @@ if (brandSubEl) brandSubEl.addEventListener('click', e => {
   setSurnameFilter(chip.dataset.surname);
 });
 
-/* Закрытие панели по Esc; Esc также снимает подсветку по фамилии */
+/* Закрытие панели по Esc; Esc также снимает поиск и подсветку по фамилии */
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (panel.classList.contains('open')) closePanel();
+  else if (activeSearch) { activeSearch = ''; searchInputEl.value = ''; applyBloodHighlight(); updateSearchCount(); }
   else if (activeSurname) { activeSurname = null; applyBloodHighlight(); }
 });
 
