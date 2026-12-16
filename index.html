@@ -319,12 +319,9 @@
   <button id="bloodBtn" class="active" title="Подсвечивать кровных родственников при выборе карточки">Кровные</button>
   <button id="hypoBtn" class="active" title="Показывать гипотетических дальних родственников">Гипотезы</button>
   <button id="fitBtn" class="fit" title="Поместить древо в окно">Всё древо</button>
-  <button id="importBtn" title="Импортировать данные из JSON (файл анкеты родственника)">Импорт</button>
-  <button id="exportBtn" title="Скачать обновлённый data.js">Экспорт</button>
   <button id="anketaBtn" title="Открыть анкету: добавить или уточнить себя и родственников">Анкета</button>
   <button id="helpBtn" title="Справка — как пользоваться древом">Помощь</button>
 </div>
-<input type="file" id="importFile" accept=".json,application/json" style="display:none">
 
 <div class="hint" id="hint">Клик по карточке — подробности и подсветка кровных · клик по фамилии в шапке — все однофамильцы, розовая рамка — урождённые · колесо мыши — масштаб</div>
 
@@ -345,11 +342,6 @@
       <li>Внесите себя, супруга/супругу, детей, родителей.</li>
       <li>Если человек уже есть в древе — найдите его и нажмите «Уточнить», чтобы дополнить даты и место.</li>
       <li>В конце скачайте файл <b>JSON</b> и отправьте его владельцу древа.</li>
-    </ul>
-    <h4>Владельцу древа</h4>
-    <ul>
-      <li>Кнопка <b>«Импорт»</b> — загрузить файл JSON от родственника (новые люди добавятся, данные уточнятся).</li>
-      <li>Кнопка <b>«Экспорт»</b> — скачать обновлённый файл данных для публикации.</li>
     </ul>
     <button class="help-done" id="helpDone">Понятно</button>
   </div>
@@ -1462,124 +1454,8 @@ clearSearchEl.addEventListener('click', () => {
 });
 updateSearchCount();
 
-/* ====================== ИМПОРТ / ЭКСПОРТ ДАННЫХ ====================== */
-function downloadFile(name, content, mime) {
-  const blob = new Blob([content], { type: mime });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
-}
-function applyImport(json) {
-  const data = typeof json === 'string' ? JSON.parse(json) : json;
-  const incoming = (Array.isArray(data) ? data : (data.people || []));
-  if (!incoming.length) { alert('В файле нет людей (массив people пуст).'); return null; }
-
-  const existingIds = new Set(DATA.people.map(p => p.id));
-  const idMap = {};
-  let added = 0, updated = 0;
-  const refinements = [];
-
-  incoming.forEach(p => {
-    if (!p) return;
-    if (p.id && existingIds.has(p.id)) {
-      const t = DATA.people.find(x => x.id === p.id);
-      const who = (t.surname + ' ' + t.name).trim();
-      // Текстовые поля (место, заметки) — дополняем, а не перезаписываем
-      ['place', 'bio'].forEach(k => {
-        const v = p[k];
-        if (v != null && v !== '' && t[k] !== v) {
-          if (t[k]) { refinements.push({ person: who, field: k }); t[k] = t[k] + ' · уточнено: ' + v; }
-          else t[k] = v;
-        }
-      });
-      // Даты — берём более точное (длинное) значение
-      ['birth', 'death'].forEach(k => {
-        const v = p[k];
-        if (v != null && v !== '' && (!t[k] || v.length > t[k].length)) t[k] = v;
-      });
-      // Имя, фамилия, отчество, девичья фамилия, пол — исправляем (перезаписываем)
-      ['surname', 'name', 'patronymic', 'maiden', 'sex'].forEach(k => {
-        const v = p[k];
-        if (v != null && v !== '') t[k] = v;
-      });
-      if (p.hypothesis != null) t.hypothesis = !!p.hypothesis;
-      idMap[p.id] = p.id;
-      updated++;
-    } else {
-      const newId = 'imp_' + (added + 1) + '_' + Math.random().toString(36).slice(2, 7);
-      DATA.people.push({
-        id: newId, surname: p.surname || '', name: p.name || '', patronymic: p.patronymic || '',
-        maiden: p.maiden || '', birth: p.birth || '', death: p.death || '', sex: p.sex || 'M',
-        place: p.place || '', bio: p.bio || '', hypothesis: !!p.hypothesis
-      });
-      if (p.id) idMap[p.id] = newId;
-      added++;
-    }
-  });
-
-  const findFam = (h, w) => DATA.families.find(f => f.husband === h && f.wife === w);
-  const resolveId = ref => {
-    if (!ref) return '';
-    if (idMap[ref]) return idMap[ref];
-    if (existingIds.has(ref)) return ref;
-    return '';
-  };
-  incoming.forEach(p => {
-    if (!p || !p.id) return;
-    const pid = idMap[p.id];
-    if (!pid || !DATA.people.some(x => x.id === pid)) return;
-    const fatherId = resolveId(p.fatherId);
-    const motherId = resolveId(p.motherId);
-    const spouseId = resolveId(p.spouseId);
-    if (fatherId || motherId) {
-      let f = findFam(fatherId, motherId);
-      if (!f) { f = { id: 'fam_imp_' + (DATA.families.length + 1), husband: fatherId, wife: motherId, children: [], marriage: '', place: '' }; DATA.families.push(f); }
-      if (!f.children.includes(pid)) f.children.push(pid);
-    }
-    if (spouseId) {
-      const me = DATA.people.find(x => x.id === pid);
-      const husband = me.sex === 'M' ? pid : spouseId;
-      const wife = husband === pid ? spouseId : pid;
-      let f = findFam(husband, wife);
-      if (!f) { f = { id: 'fam_imp_' + (DATA.families.length + 1), husband: husband, wife: wife, children: [], marriage: '', place: '' }; DATA.families.push(f); }
-    }
-  });
-
-  rebuildDataMaps();
-  renderSurnameLinks();
-  renderAll();
-  return { added, updated, refinements };
-}
-
-const importFileEl = document.getElementById('importFile');
-document.getElementById('importBtn').addEventListener('click', () => importFileEl.click());
-importFileEl.addEventListener('change', () => {
-  const file = importFileEl.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const res = applyImport(reader.result);
-      if (res) {
-        let msg = 'Готово: добавлено — ' + res.added + ', уточнено — ' + res.updated + '.';
-        if (res.refinements && res.refinements.length) {
-          msg += '\n\nДополнено (без перезаписи):';
-          res.refinements.forEach(r => { msg += '\n· ' + r.person + ' — поле «' + r.field + '»'; });
-        }
-        msg += '\n\nНажмите «Экспорт», чтобы скачать обновлённый data.js, и загрузите его на сайт (рядом с index.html).';
-        alert(msg);
-      }
-    } catch (e) { alert('Ошибка импорта: ' + e.message); }
-    importFileEl.value = '';
-  };
-  reader.readAsText(file, 'utf-8');
-});
-document.getElementById('exportBtn').addEventListener('click', () => {
-  const content = 'window.FAMILY_DATA = ' + JSON.stringify(DATA, null, 2) + ';\n';
-  downloadFile('data.js', content, 'text/javascript;charset=utf-8');
-});
+/* Публичная версия: импорт и экспорт данных отключены.
+   Обработка анкет и обновление data.js выполняются в локальной версии drevo.html. */
 
 /* Ссылка на анкету и справка */
 document.getElementById('anketaBtn').addEventListener('click', () => window.open('anketa.html', '_blank'));
