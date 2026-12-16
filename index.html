@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Родословное древо · Осиевские, Соповы, Галкины, Поликановы, Скоблики, Крыжановские, Ковалёвы, Кутаковы, Фисенко, Асташевичи, Войниловичи, Войцеховичи, Зиневичи, Савенко, Байковы, Бицинэ, Большаковы, Кикоть, Козловы, Красновы, Лошицкие, Телины, Редьковы, Беляк, Медведевы, Гаркуша, Регентовы, Ташлыковы, Бажины</title>
+<title>Родословное древо · Осиевские, Соповы, Галкины, Поликановы, Скоблики, Крыжановские, Ковалёвы, Кутаковы, Фисенко, Асташевичи, Войниловичи, Войцеховичи, Зиневичи, Савенко, Байковы, Бицинэ, Большаковы, Бегуновы, Кикоть, Козловы, Красновы, Лошицкие, Телины, Редьковы, Беляк, Медведевы, Гаркуша, Регентовы, Ташлыковы, Бажины</title>
 <script src="data.js"></script>
 <style>
   :root{
@@ -308,7 +308,7 @@
     </svg>
     <div>
       <div class="brand-title">Родословное древо</div>
-      <div class="brand-sub" id="brandSub">29 фамилий · 106 человек</div>
+      <div class="brand-sub" id="brandSub">30 фамилий · 107 человек</div>
     </div>
   </div>
   <div class="topbar-right">
@@ -465,7 +465,8 @@ const SURNAME_GROUPS = [
   { label: 'Савенко', surnames: ['Савенко'] },
   { label: 'Байковы', surnames: ['Байков', 'Байкова'] },
   { label: 'Бицинэ', surnames: ['Бицинэ'] },
-  { label: 'Большаковы', surnames: ['Большакова'] },
+  { label: 'Большаковы', surnames: ['Большаков', 'Большакова'] },
+  { label: 'Бегуновы', surnames: ['Бегунов', 'Бегунова'] },
   { label: 'Кикоть', surnames: ['Кикоть'] },
   { label: 'Козловы', surnames: ['Козлова'] },
   { label: 'Красновы', surnames: ['Краснов'] },
@@ -483,14 +484,12 @@ const SURNAME_GROUPS = [
 /* Возвращает нынешних носителей фамилии (primary) и женщин, родившихся с ней (born) */
 function surnameMatches(label) {
   const g = SURNAME_GROUPS.find(x => x.label === label);
+  const forms = new Set(g ? g.surnames : [label]);
   const primary = new Set(), born = new Set();
-  if (g) {
-    const forms = new Set(g.surnames);
-    DATA.people.forEach(p => {
-      if (forms.has(p.surname)) primary.add(p.id);
-      else if (p.maiden && forms.has(p.maiden)) born.add(p.id);
-    });
-  }
+  DATA.people.forEach(p => {
+    if (forms.has(p.surname)) primary.add(p.id);
+    else if (p.maiden && forms.has(p.maiden)) born.add(p.id);
+  });
   return { primary, born, hits: new Set([...primary, ...born]) };
 }
 function surnamePeople(label) { return surnameMatches(label).hits; }
