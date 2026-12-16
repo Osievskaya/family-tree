@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Родословное древо · Осиевские, Соповы, Галкины, Поликановы, Скоблики, Крыжановские, Ковалёвы, Кутаковы, Фисенко, Асташевичи, Войниловичи, Войцеховичи, Зиневичи, Савенко, Байковы, Бицинэ, Большаковы, Кикоть, Козловы, Красновы, Лошицкие, Телины, Редьковы, Беляк, Медведевы, Гаркуша, Регентовы, Ташлыковы, Бажины</title>
+<style>
+  :root{
+    --bg:#f4efe4;
+    --paper:#fffdf8;
+    --ink:#2b2520;
+    --muted:#8a7d6d;
+    --line:#c9b99f;
+    --border:#e6dcc9;
+    --gold:#b08d57;
+    --male:#3e6b8c;
+    --male-soft:#e3edf5;
+    --female:#a8576f;
+    --female-soft:#f7e6eb;
+    --header-h:68px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    overflow:hidden;
+  }
+
+  /* ---------- Шапка ---------- */
+  .topbar{
+    position:fixed;inset:0 0 auto 0;height:var(--header-h);z-index:30;
+    display:flex;align-items:center;justify-content:space-between;gap:20px;
+    padding:0 24px;
+    background:rgba(255,253,248,.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
+  .brand > div:last-child{min-width:0}
+  .brand-icon{width:34px;height:34px;flex:0 0 auto}
+  .brand-title{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:21px;letter-spacing:.02em;line-height:1.1;white-space:nowrap;
+  }
+  .brand-sub{font-size:10px;color:var(--muted);letter-spacing:.045em;text-transform:uppercase;margin-top:2px;white-space:normal;line-height:1.3;max-width:100%}
+  .surname-chip{appearance:none;-webkit-appearance:none;background:none;border:0;padding:0 1px;margin:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;line-height:inherit;cursor:pointer;border-radius:3px;transition:color .15s,background .15s}
+  .surname-chip:hover{color:#6f5327;text-decoration:underline;text-underline-offset:2px}
+  .surname-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .surname-chip.active{color:#6f5327;font-weight:700;background:#efe4cf;box-shadow:0 0 0 2px #efe4cf}
+  .surname-chip.maiden-name{text-decoration:underline dotted rgba(168,87,111,.55);text-underline-offset:2px}
+  .surname-chip.maiden-name:hover{text-decoration:underline solid #6f5327}
+  .surname-sep{opacity:.7;margin:0 2px;user-select:none}
+  .topbar-right{display:flex;align-items:center;gap:18px;flex-wrap:nowrap;flex:0 0 auto}
+  .stats{
+    font-size:13px;color:var(--muted);white-space:nowrap;
+    padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--paper);
+  }
+  .legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .dot.m{background:var(--male)}
+  .dot.f{background:var(--female)}
+  @media (max-width:900px){.legend,.stats{display:none}}
+  @media (max-width:760px){:root{--header-h:84px}}
+  @media (max-width:640px){:root{--header-h:96px}.brand-title{font-size:17px}.brand-sub{font-size:9px;letter-spacing:.03em;line-height:1.25}}
+
+  /* ---------- Холст ---------- */
+  #viewport{
+    position:fixed;inset:var(--header-h) 0 0 0;
+    overflow:hidden;cursor:grab;touch-action:none;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(176,141,87,.10), transparent 42%),
+      radial-gradient(circle at 84% 86%, rgba(168,87,111,.07), transparent 45%),
+      radial-gradient(rgba(120,100,70,.16) 1px, transparent 1.3px);
+    background-size:auto,auto,26px 26px;
+  }
+  #viewport.grabbing{cursor:grabbing}
+  #world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+  #world.smooth{transition:transform .45s cubic-bezier(.22,.8,.3,1)}
+  #links{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+  #links path{fill:none;stroke:#bda98c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:opacity .25s ease}
+  #links path.spouse{stroke:#a68d68;stroke-width:2.2}
+  #links path.faded{opacity:.10}
+  #labels,#cards,#badges{position:absolute;left:0;top:0}
+
+  /* ---------- Метки поколений ---------- */
+  .gen-label{
+    position:absolute;left:22px;width:118px;transform:translateY(-50%);
+    display:flex;flex-direction:column;align-items:flex-end;gap:1px;
+    padding-right:12px;border-right:1px solid rgba(150,130,100,.28);
+    pointer-events:none;user-select:none;
+  }
+  .gen-num{font-family:Georgia,"Times New Roman",serif;font-size:26px;line-height:1;color:#9b8a74}
+  .gen-word{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#a99a84}
+
+  /* ---------- Карточки ---------- */
+  .card{
+    position:absolute;display:flex;flex-direction:column;
+    padding:10px 13px 9px 15px;
+    background:var(--paper);
+    border:1px solid var(--border);border-radius:14px;
+    box-shadow:0 1px 2px rgba(60,40,20,.07),0 8px 18px -10px rgba(60,40,20,.22);
+    cursor:pointer;user-select:none;overflow:hidden;
+    transition:box-shadow .18s ease,border-color .18s ease,transform .18s ease,opacity .25s ease,filter .25s ease;
+  }
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+  .card.M{--accent:var(--male);--accent-soft:var(--male-soft)}
+  .card.F{--accent:var(--female);--accent-soft:var(--female-soft)}
+  .card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(60,40,20,.08),0 14px 26px -12px rgba(60,40,20,.3)}
+  .card.selected{border-color:var(--gold);box-shadow:0 0 0 2px rgba(176,141,87,.55),0 14px 26px -12px rgba(60,40,20,.32)}
+  .card.blood:not(.selected){border-color:rgba(176,141,87,.85);box-shadow:0 0 0 2px rgba(176,141,87,.28),0 8px 18px -10px rgba(60,40,20,.22)}
+  .card.maiden-hit:not(.selected){border-color:rgba(168,87,111,.85);box-shadow:0 0 0 2px rgba(168,87,111,.28),0 8px 18px -10px rgba(60,40,20,.22)}
+  .card.faded{opacity:.15;filter:grayscale(.75);box-shadow:none}
+  .card.faded:hover{transform:none;box-shadow:none}
+  .card-head{display:flex;align-items:center;gap:9px;height:34px;flex:0 0 auto}
+  .monogram{
+    width:34px;height:34px;border-radius:50%;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--accent-soft);color:var(--accent);
+    font-family:Georgia,"Times New Roman",serif;font-size:13px;font-weight:700;letter-spacing:.03em;
+  }
+  .card-title{min-width:0}
+  .surname{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .maiden{font-size:10.5px;font-style:italic;color:var(--muted);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .person-name{
+    margin-top:6px;font-family:Georgia,"Times New Roman",serif;
+    font-size:15.5px;font-weight:700;line-height:1.25;color:var(--ink);
+  }
+  .dates{
+    margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:6px;
+    font-size:12px;color:var(--muted);white-space:nowrap;
+  }
+  .age{
+    font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-soft);
+    padding:2px 7px;border-radius:999px;
+  }
+
+  /* ---------- Бейджи на линиях ---------- */
+  .badge{
+    position:absolute;transform:translate(-50%,-50%);
+    padding:2px 8px;border-radius:999px;
+    background:var(--paper);border:1px solid var(--border);
+    font-size:10.5px;color:#8d7c66;white-space:nowrap;
+    box-shadow:0 1px 2px rgba(60,40,20,.06);pointer-events:none;user-select:none;
+    transition:opacity .25s ease;
+  }
+  .badge.faded{opacity:.12}
+
+  /* ---------- Панель подробностей ---------- */
+  .panel{
+    position:fixed;top:0;right:0;bottom:0;width:372px;max-width:92vw;z-index:40;
+    background:var(--paper);border-left:1px solid var(--border);
+    box-shadow:-18px 0 40px -22px rgba(50,35,15,.4);
+    transform:translateX(105%);transition:transform .3s cubic-bezier(.22,.8,.3,1);
+    display:flex;flex-direction:column;
+  }
+  .panel.open{transform:none}
+  .panel-close{
+    position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;
+    border:1px solid var(--border);background:var(--paper);color:var(--muted);
+    font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:background .15s,color .15s;
+  }
+  .panel-close:hover{background:#f3ecdf;color:var(--ink)}
+  .panel-body{overflow-y:auto;padding:26px 26px 32px}
+  .p-head{display:flex;gap:14px;align-items:center;padding-right:28px}
+  .p-monogram{
+    width:58px;height:58px;border-radius:50%;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+    font-family:Georgia,"Times New Roman",serif;font-size:21px;font-weight:700;
+  }
+  .p-head.M .p-monogram{background:var(--male-soft);color:var(--male)}
+  .p-head.F .p-monogram{background:var(--female-soft);color:var(--female)}
+  .p-surname{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);line-height:1.35}
+  .p-surname em{font-weight:400;text-transform:none;letter-spacing:.02em}
+  .p-name{font-family:Georgia,"Times New Roman",serif;font-size:22px;font-weight:700;line-height:1.2;margin-top:2px}
+  .p-divider{height:1px;background:var(--border);margin:20px 0 18px}
+  .p-grid{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:14px;align-items:baseline}
+  .p-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  .p-value{line-height:1.4}
+  .p-block{margin-top:20px}
+  .p-block-title{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .fam-item{margin-bottom:14px}
+  .fam-item:last-child{margin-bottom:0}
+  .fam-note{font-size:12.5px;color:var(--muted);margin-top:6px;font-style:italic}
+  .rel{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:6px 12px 6px 8px;border-radius:999px;border:1px solid var(--border);
+    background:#fbf7ee;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;
+    transition:border-color .15s,background .15s,transform .15s;
+  }
+  .rel:hover{border-color:var(--gold);background:#f6efe0;transform:translateY(-1px)}
+  .rel .rdot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+  .rel .rdot.M{background:var(--male)}
+  .rel .rdot.F{background:var(--female)}
+  .p-note{font-size:14px;line-height:1.55;color:#4a4138}
+  .p-empty{font-size:13.5px;color:var(--muted);font-style:italic}
+
+  /* ---------- Подсказка и зум ---------- */
+  .hint{
+    position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;
+    font-size:12px;color:#7d7060;background:rgba(255,253,248,.82);
+    border:1px solid var(--border);border-radius:999px;padding:7px 16px;
+    backdrop-filter:blur(6px);white-space:nowrap;pointer-events:none;
+    transition:opacity .4s;
+  }
+  .toolbar{
+    position:fixed;left:18px;bottom:18px;z-index:25;display:flex;gap:6px;
+    background:rgba(255,253,248,.9);border:1px solid var(--border);border-radius:12px;
+    padding:5px;backdrop-filter:blur(8px);box-shadow:0 6px 18px -10px rgba(60,40,20,.35);
+  }
+  .toolbar button{
+    min-width:34px;height:34px;padding:0 10px;border:0;border-radius:8px;background:transparent;
+    color:var(--ink);font:inherit;font-size:16px;cursor:pointer;line-height:1;
+    transition:background .15s;
+  }
+  .toolbar button:hover{background:#f1e9da}
+  .toolbar button.fit{font-size:12.5px;padding:0 12px}
+  .toolbar button.active{background:#efe4cf;color:#6f5327;font-weight:600}
+  .toolbar button:disabled{opacity:.35;cursor:default}
+  .blood-banner{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin:0 0 14px;padding:8px 10px 8px 12px;border-radius:10px;
+    background:#f8f1e3;border:1px solid var(--border);
+    font-size:12.5px;color:#6f6252;
+  }
+  .blood-banner b{color:#8a6a35}
+  .blood-btn{
+    border:1px solid #d8c4a0;background:#fffaf0;color:#6f5327;border-radius:999px;
+    padding:4px 10px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+    transition:background .15s,border-color .15s;
+  }
+  .blood-btn:hover{background:#f3e7d1;border-color:var(--gold)}
+  @media (max-width:700px){
+    .hint{display:none}
+    .toolbar{bottom:12px;left:12px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 29V11M16 17l-6-5M16 14l6-5M16 22l-7-5M16 20l7-5" fill="none" stroke="#a68d68" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="16" cy="6" r="3.6" fill="#a8576f"/>
+      <circle cx="9" cy="9.5" r="3" fill="#3e6b8c"/>
+      <circle cx="23" cy="7" r="3" fill="#3e6b8c"/>
+      <circle cx="8" cy="15.5" r="2.5" fill="#a8576f"/>
+      <circle cx="24" cy="13.5" r="2.5" fill="#a8576f"/>
+    </svg>
+    <div>
+      <div class="brand-title">Родословное древо</div>
+      <div class="brand-sub" id="brandSub">Осиевские · Соповы · Галкины · Поликановы · Скоблики · Крыжановские · Ковалёвы · Кутаковы · Фисенко · Асташевичи · Войниловичи · Войцеховичи · Зиневичи · Савенко · Байковы · Бицинэ · Большаковы · Кикоть · Козловы · Красновы · Лошицкие · Телины · Редьковы · Беляк · Медведевы · Гаркуша · Регентовы · Ташлыковы · Бажины</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="legend">
+      <span><i class="dot m"></i>мужская линия</span>
+      <span><i class="dot f"></i>женская линия</span>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<main id="viewport">
+  <div id="world">
+    <svg id="links" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="labels"></div>
+    <div id="cards"></div>
+    <div id="badges"></div>
+  </div>
+</main>
+
+<aside class="panel" id="panel" aria-hidden="true">
+  <button class="panel-close" id="closePanel" title="Закрыть" aria-label="Закрыть">×</button>
+  <div class="panel-body" id="panelBody"></div>
+</aside>
+
+<div class="toolbar">
+  <button id="zoomOut" title="Уменьшить">−</button>
+  <button id="zoomIn" title="Увеличить">+</button>
+  <button id="bloodBtn" class="active" title="Подсвечивать кровных родственников при выборе карточки">Кровные</button>
+  <button id="fitBtn" class="fit" title="Поместить древо в окно">Всё древо</button>
+</div>
+
+<div class="hint" id="hint">Клик по карточке — подробности и подсветка кровных · клик по фамилии в шапке — все однофамильцы, розовая рамка — урождённые · колесо мыши — масштаб</div>
+
+<script>
+/* =====================================================================
+   ДАННЫЕ О СЕМЬЕ
+   ---------------------------------------------------------------------
+   people — список людей:
+     id          уникальный идентификатор (латиницей, без пробелов)
+     surname     фамилия
+     name        имя
+     patronymic  отчество (можно оставить пустым, если неизвестно)
+     maiden      девичья фамилия (для женщин, необязательно)
+     birth       дата рождения "ДД.ММ.ГГГГ" (или пустая строка)
+     death       дата смерти "ДД.ММ.ГГГГ" (пустая строка, если жив(а))
+     sex         "M" — мужчина, "F" — женщина
+     place       место рождения / примечание (необязательно)
+     bio         заметка о человеке (необязательно)
+
+   families — список семей (браков / союзов):
+     id          идентификатор семьи
+     husband     id мужа/отца (или пустая строка, если неизвестен)
+     wife        id жены/матери (или пустая строка, если неизвестна)
+     children    массив id детей
+     marriage    дата брака "ДД.ММ.ГГГГ" (необязательно)
+     place       место заключения брака (необязательно)
+     note        подпись под союзом, например "бывший брак" (необязательно)
+
+   ROOT_FAMILY — идентификатор семьи, вокруг которой строится древо
+   (обычно семья родителей владельца древа). Поколения выстраиваются
+   автоматически: предки поднимаются вверх, потомки опускаются вниз.
+   Если у человека несколько браков/союзов, он рисуется один раз —
+   между своими супругами.
+   ===================================================================== */
+const ROOT_FAMILY = 'fam_vitaly';
+const FOCUS_PERSON = 'alexandra'; // человек, относительно которого выравниваются поколения
+
+const DATA = {
+  people: [
+    /* --- Старшее поколение (по линии отца Янины Александровны) --- */
+    { id: 'viktor_voyn', surname: 'Войнилович', name: 'Виктория', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'F', place: 'д. Деменка (похоронена)',
+      bio: 'Бабушка Янины Александровны по отцу (мать Карла Войниловича). Похоронена в д. Деменка под Осиповичами вместе с мужем — Войниловичем, имя которого пока неизвестно. Рабочая гипотеза (требует проверки по надгробию и документам): Виктория — это Каэтанова (Павлович) Виктория, ок. 1885 г. р., жена Якуба Якубовича Войниловича (1869 — ок. 1939) из Деменки. По дереву Familio (исследователь Гуринович Н.) у них дети: Бронислав (1907), Анна (1909–1925), Казимира (1912), Гвидон (1914), Владимир, Иван, Пётр; Карл в этом списке не указан. Если гипотеза верна, род Войниловичей прослеживается дальше: Якуб Якубович (1869) → Якуб Антонович (12.12.1837) → Антоний-Франтишек (01.1805) → Людвиг-Стефан (08.1779) → Юзеф (ум. 1803)' },
+    { id: 'karl_voyn', surname: 'Войнилович', name: 'Карл', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'M', place: '',
+      bio: 'Кровный отец Янины Александровны, сын Виктории Войнилович. Умер. Его жена Мария после войны второй раз вышла замуж за Александра Зиневича, который воспитывал Янину (отчим, не кровный отец); отсюда её фамилия Зиневич и отчество Александровна. По рабочей гипотезе — сын Якуба Якубовича Войниловича (1869 — ок. 1939) и Виктории (урожд. Каэтановой / Павлович, ок. 1885), не указанный в дереве Familio; требует подтверждения' },
+    { id: 'maria_yanina_mom', surname: '', name: 'Мария', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'F', place: '',
+      bio: 'Мать Янины Александровны Галкиной (урожд. Зиневич). Дважды замужем: первый муж — Войнилович Карл (кровный отец Янины), второй — Зиневич Александр Артёмович (1911–1984, отчим Янины). Похоронена вместе со вторым мужем Александром Зиневичем на кладбище в Бокшицах. Фамилия и отчество пока неизвестны' },
+    { id: 'alexander_zinevich', surname: 'Зиневич', name: 'Александр', patronymic: 'Артёмович', maiden: '',
+      birth: '1911', death: '06.06.1984', sex: 'M', place: '',
+      bio: 'Второй муж Марии (матери Янины Александровны), отчим Янины, воспитывавший её; не кровный отец. Отец Татьяны, дед Светланы. Вероятно, родом из Осиповичей. Похоронен на кладбище в Бокшицах. Годы жизни: 1911 — 06.06.1984. Отчество указывает на отца — Артёма Зиневича (имя восстановлено по отчеству; сведений о нём пока не найдено)' },
+    { id: 'tatyana_zinevich', surname: 'Зиневич', name: 'Татьяна', patronymic: 'Александровна', maiden: '',
+      birth: '', death: '', sex: 'F', place: 'Могилёв (Беларусь)',
+      bio: 'Дочь Марии и Александра Артёмовича Зиневича; единоутробная сестра Янины Александровны Галкиной (общая мать — Мария, отцы разные). Мать Светланы. Живёт в Могилёве. Отчество восстановлено по отцу — Александру Зиневичу' },
+    { id: 'svetlana_zinevich', surname: '', name: 'Светлана', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'F', place: 'Могилёв (Беларусь)',
+      bio: 'Дочь Татьяны (единоутробной сестры Янины Александровны), внучка Марии и Александра Артёмовича Зиневича. Живёт в Могилёве. Фамилия и отчество пока неизвестны' },
+
+    /* --- Прадедушки и прабабушки --- */
+    { id: 'viktor_sem', surname: 'Сопов', name: 'Виктор', patronymic: 'Семёнович', maiden: '',
+      birth: '1924', death: '1988', sex: 'M', place: '', bio: 'Военный. Годы жизни: 1924–1988. Отчество указывает на отца — Семёна Сопова (имя восстановлено по отчеству; сведений о нём пока не найдено)' },
+    { id: 'os_konstantin', surname: 'Осиевский', name: 'Константин', patronymic: 'Константинович', maiden: '',
+      birth: '1908', death: '', sex: 'M', place: 'Минская обл.',
+      bio: 'Прадед Константина Олеговича по отцовской линии (отец Марата Константиновича). Участник Великой Отечественной войны: старший техник-лейтенант, помощник командира 292 артиллерийского полка (292 ап) по технической части, 128-я стрелковая Псковская дивизия (128 СПД). Награды: медаль «За боевые заслуги» (08.10.1942), орден Красной Звезды (приказ командующего артиллерией 21-й армии № 9 от 16.02.1945), орден Отечественной войны II степени (30.06.1945). 1908 г. р., родом из Минской области. Документы — на сайте «Подвиг народа» (записи 10870534, 40900863, 43358598). Отчество указывает на отца — Константина Осиевского (имя восстановлено по отчеству; сведений о нём пока не найдено); точное место рождения в Минской обл. ещё предстоит установить по наградному листу' },
+    { id: 'evfrosinya', surname: 'Сопова', name: 'Евфросинья', patronymic: 'Фоминична', maiden: 'Медведева',
+      birth: '11.10.1927', death: '', sex: 'F', place: '',
+      bio: 'Урождённая Медведева; отец — Фома Медведев. Родилась 11.10.1927; 11.10.2027 исполнится 100 лет. По семейным данным, семью Медведевых сослали в Сибирь, когда Евфросинья была маленькой (подробности — откуда, куда и когда — пока неизвестны)' },
+    { id: 'pavel_ilyich', surname: 'Галкин', name: 'Павел', patronymic: 'Ильич', maiden: '',
+      birth: '', death: '', sex: 'M', place: 'предположительно Харабали (Астраханская обл.)',
+      bio: 'Отец Вячеслава, Лилии и Валерия. По семейным данным — родом из Харабали (Астраханская обл.). По словам родных, у Павла Ильича был брат (имя пока неизвестно). Отчество указывает на отца — Илью Галкина (имя восстановлено по отчеству; сведений о нём пока не найдено)' },
+    { id: 'albina', surname: 'Галкина', name: 'Альбина', patronymic: '', maiden: 'Беляк',
+      birth: '', death: '', sex: 'F', place: 'д. Бокшицы (Беларусь)',
+      bio: 'Урождённая Беляк; жила в Бокшицах. Мать Вячеслава, Лилии и Валерия. Отчество пока неизвестно. Её родители похоронены в Минске: отец — на Чижовском кладбище (под Минском), мать — на Московском кладбище (имена пока неизвестны)' },
+
+    /* --- Старшее поколение: бабушки, дедушки, их братья и сёстры --- */
+    { id: 'viktor', surname: 'Сопов', name: 'Виктор', patronymic: 'Викторович', maiden: '',
+      birth: '22.03.1949', death: '12.03.2009', sex: 'M', place: 'Одесса',
+      bio: 'Военный; по службе семьи переезжали в разные города. Умер 12.03.2009 в Минске' },
+    { id: 'tamara', surname: 'Сопова', name: 'Тамара', patronymic: 'Семёновна', maiden: 'Редькова',
+      birth: '07.11.1948', death: '17.04.2021', sex: 'F', place: '',
+      bio: 'Урождённая Редькова. Мать — Мария Ивановна (Яновна) Крыжановская (по второму мужу Редькова), отец — Семён Редьков (восстановлено по отчеству). Внучка Крыжановского Ивана Ивановича (Яновича) и Ульяны Федосовны (урожд. Регентовой)' },
+    { id: 'vyacheslav', surname: 'Галкин', name: 'Вячеслав', patronymic: 'Павлович', maiden: '',
+      birth: '', death: '', sex: 'M', place: 'д. Бокшицы, под Слуцком (Беларусь)',
+      bio: 'Родной брат Лилии и Валерия. Учился в Бокшицкой школе, окончил её в 1965 году' },
+    { id: 'liliya', surname: 'Галкина', name: 'Лилия', patronymic: 'Павловна', maiden: '',
+      birth: '19.08.19??', death: '', sex: 'F', place: '',
+      bio: 'Родная сестра Вячеслава Павловича. Отчество восстановлено по отцу — Павлу Ильичу; точный год рождения неизвестен. Дочь — Оксана Брониславовна Асташевич' },
+    { id: 'bronislav', surname: 'Асташевич', name: 'Бронислав', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'M', place: '',
+      bio: 'Муж Лилии Павловны, отец Оксаны (восстановлено по отчеству и фамилии дочери)' },
+    { id: 'valery', surname: 'Галкин', name: 'Валерий', patronymic: 'Павлович', maiden: '',
+      birth: '', death: '', sex: 'M', place: '',
+      bio: 'Родной брат Вячеслава Павловича. Отчество восстановлено по отцу — Павлу Ильичу' },
+    { id: 'galina', surname: 'Галкина', name: 'Галина', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'F', place: '',
+      bio: 'Жена Валерия Павловича Галкина (по семейным данным — предположительно)' },
+    { id: 'oleg_val', surname: 'Галкин', name: 'Олег', patronymic: 'Валерьевич', maiden: '',
+      birth: '', death: '', sex: 'M', place: '',
+      bio: 'Сын Валерия Павловича и Галины. Отчество восстановлено по отцу' },
+    { id: 'alexander_val', surname: 'Галкин', name: 'Александр', patronymic: 'Валерьевич', maiden: '',
+      birth: '', death: '', sex: 'M', place: '',
+      bio: 'Сын Валерия Павловича и Галины. Отчество восстановлено по отцу' },
+    { id: 'yanina', surname: 'Галкина', name: 'Янина', patronymic: 'Александровна', maiden: 'Зиневич',
+      birth: '25.02.1947', death: '', sex: 'F', place: '',
+      bio: 'Кровный отец — Войнилович Карл (умер), мать — Мария (дважды замужем: за Карлом Войниловичем и за Александром Зиневичем), бабушка по отцу — Виктория Войнилович. После войны мать вышла замуж за Александра Зиневича (вероятно, родом из Осиповичей, не из Деменки) — отчима, который воспитывал Янину (не кровный отец); отсюда фамилия Зиневич и отчество Александровна. Мать Мария и второй муж Александр Зиневич похоронены на кладбище в Бокшицах. Бабушка и дедушка Янины по отцу похоронены в д. Деменка под Осиповичами (Могилёвская обл., Беларусь)' },
+    { id: 'marat', surname: 'Осиевский', name: 'Марат', patronymic: 'Константинович', maiden: '',
+      birth: '', death: '', sex: 'M', place: '', bio: '' },
+    { id: 'tamara_os', surname: 'Осиевская', name: 'Тамара', patronymic: 'Владимировна', maiden: 'Гаркуша',
+      birth: '', death: '', sex: 'F', place: '',
+      bio: 'Урождённая Гаркуша (Гаркуш). По семейным воспоминаниям, дом Гаркуш был в селе Князевка под Борисовом (Минская обл.). Жена Марата Константиновича Осиевского' },
+    { id: 'maria_vera', surname: '', name: 'Мария', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'F', place: '',
+      bio: 'Мать Веры Ивановны Скоблик (бабушка Валентины Михайловны). Фамилия и отчество пока неизвестны; муж — Иван (отец Веры)' },
+    { id: 'maria_redkova', surname: 'Крыжановская', name: 'Мария', patronymic: 'Ивановна (Яновна)', maiden: '',
+      birth: '', death: '', sex: 'F', place: '',
+      bio: 'Дочь Крыжановского Ивана Ивановича (Яновича) и Крыжановской (урожд. Регентовой) Ульяны Федосовны. По первому мужу — Поликанова (муж — Поликанов Роман Яковлевич), по второму — Редькова (муж — Семён Редьков). Мать Раисы Романовны Поликановой и Тамары Семёновны Соповой (урожд. Редьковой). Бабушка Марии Ковалёвой (Минск) и Натальи Кутаковой (Рига). Данные о Марии Ивановне Поликановой (Крыжановской) и Марии Ивановне Редьковой объединены — по-видимому, это одна и та же дочь Ивана Ивановича' },
+    { id: 'kryzhanovsky_ivan', surname: 'Крыжановский', name: 'Иван', patronymic: 'Иванович (Янович)', maiden: '',
+      birth: '', death: '', sex: 'M', place: '',
+      bio: 'Глава ветви Крыжановских. Жена — Крыжановская (урожд. Регентова) Ульяна Федосовна. Дочь Тамары Семёновны Соповой (урожд. Редьковой) — его внучка. Потомки: Байковы, Телины, Поликановы, Редьковы и др.' },
+    { id: 'ulyana_kr', surname: 'Крыжановская', name: 'Ульяна', patronymic: 'Федосовна', maiden: 'Регентова',
+      birth: '', death: '', sex: 'F', place: '',
+      bio: 'Урождённая Регентова; жена Крыжановского Ивана Ивановича (Яновича)' },
+    { id: 'baikova_vera', surname: 'Байкова', name: 'Вера', patronymic: 'Ивановна', maiden: 'Крыжановская',
+      birth: '05.07.1936', death: '12.02.2022', sex: 'F', place: 'Новобурейск (Амурская обл.)',
+      bio: 'Урождённая Крыжановская, Байкова — по мужу. Дочь Ивана Ивановича (Яновича) Крыжановского и Ульяны Федосовны. 05.07.2020 исполнилось 84 года. Умерла 12.02.2022' },
+    { id: 'baikov_igor', surname: 'Байков', name: 'Игорь', patronymic: '', maiden: '',
+      birth: '19.04.1965', death: '', sex: 'M', place: 'п. Новобурейск (Амурская обл.)',
+      bio: 'Внук Крыжановского Ивана Ивановича (Яновича), вероятно, сын Веры Ивановны Байковой (восстановлено по фамилии и месту жительства). 19.04.2020 исполнилось 55 лет' },
+    { id: 'anna_telina', surname: 'Телина', name: 'Анна', patronymic: 'Ивановна (Яновна)', maiden: 'Крыжановская',
+      birth: '', death: '', sex: 'F', place: '',
+      bio: 'Урождённая Крыжановская, Телина — по мужу (муж — Телин Ефим). Дочь Ивана Ивановича (Яновича) Крыжановского и Ульяны Федосовны; мать Марии Ефимовны Кикоть' },
+    { id: 'telin_efim', surname: 'Телин', name: 'Ефим', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'M', place: '',
+      bio: 'Муж Анны Ивановны (Яновны) Телиной (урожд. Крыжановской), отец Марии Ефимовны Кикоть (имя и фамилия восстановлены по отчеству дочери)' },
+    { id: 'polianov_yakov', surname: 'Поликанов', name: 'Яков', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'M', place: 'с. Кочелаево, Наровчатский уезд, Пензенская губ. (вероятно)',
+      bio: 'Отец Поликанова Романа Яковлевича и, вероятно, Поликанова Сергея Яковлевича (имя восстановлено по отчеству сыновей). По странице «Бессмертного полка» Роман Яковлевич родился 08.11.1900 в с. Кочелаево Наровчатского уезда Пензенской губернии (ныне Ковылкинский р-н Мордовии), поэтому семья Якова, вероятно, жила там. Имя, отчество и факт отцовства требуют подтверждения по метрикам Кочелаева. Имя жены (матери Романа) неизвестно' },
+    { id: 'polianov_roman', surname: 'Поликанов', name: 'Роман', patronymic: 'Яковлевич', maiden: '',
+      birth: '08.11.1900', death: '08.06.1963', sex: 'M', place: 'с. Кочелаево, Наровчатский уезд, Пензенская губ. (ныне Ковылкинский р-н, Мордовия)',
+      bio: 'Первый муж Марии Ивановны (Яновны) Крыжановской, отец Раисы Романовны Поликановой. По странице «Бессмертного полка» (автор — Усольцева Татьяна Тимофеевна, праправнучка): родился 08.11.1900 в с. Кочелаево Пензенской губернии, умер 08.06.1963; в августе 1941 призван из Буреи в железнодорожные войска, служил во 2-м эксплуатационном железнодорожном полку 1-го Белорусского фронта, прошёл войну до Берлина (медали «За взятие Берлина», «За победу над Германией»), затем участвовал в Маньчжурской операции (медаль «За победу над Японией»). Совпадение имени, отчества, года рождения и места призыва (Бурея, где жила семья Поликановых) делает тождество с нашим Романом Яковлевичем весьма вероятным, но требует подтверждения у автора страницы и по документам' },
+    { id: 'polianova_raisa', surname: 'Поликанова', name: 'Раиса', patronymic: 'Романовна', maiden: '',
+      birth: '07.04.1935', death: '', sex: 'F', place: 'Уссурийск',
+      bio: 'Дочь Поликанова Романа Яковлевича и Поликановой (урожд. Крыжановской) Марии Ивановны (Яновны). 07.04.2021 исполнилось 86 лет. Сестра Виктора Романовича и Веры Романовны; тётя Поликанова Владимира (род. 17.08.1949, Хабаровск)' },
+    { id: 'polianov_viktor', surname: 'Поликанов', name: 'Виктор', patronymic: 'Романович', maiden: '',
+      birth: '20.04.1921', death: '30.08.1999', sex: 'M', place: 'с. Гуликовка, Бурейский р-н, Амурская обл.',
+      bio: 'Сын Поликанова Романа Яковлевича и Поликановой (урожд. Крыжановской) Марии Ивановны (Яновны); брат Раисы Романовны и Веры Романовны. Геолог, первооткрыватель месторождения золота Многовершинное (1959), награждён орденом Октябрьской революции и знаком «Первооткрыватель месторождения». Участник ВОВ (Сталинградский фронт, ранен в 1943 г.), награждён медалью «За оборону Сталинграда» и орденом Отечественной войны. Родился 20.04.1921 в с. Гуликовка Бурейского р-на Амурской обл. в многодетной семье (10 человек: дед, бабушка, отец, мать и шестеро детей); семья переехала на ст. Бурея, окончил 8 классов (1939) и Благовещенский геологический техникум (1947). С 12.10.1948 женат на Ташлыковой Тамаре Степановне. Сыновья Владимир (17.08.1949), Сергей (28.08.1951), дочь Елена (01.08.1955). Умер 30.08.1999, похоронен на городском кладбище. Его имя носит школа р.п. Многовершинный (биография — на сайте школы)' },
+    { id: 'polianova_tamara_step', surname: 'Поликанова', name: 'Тамара', patronymic: 'Степановна', maiden: 'Ташлыкова',
+      birth: '', death: '', sex: 'F', place: 'ст. Бурея; пос. Приамурский (ЕАО)',
+      bio: 'Урождённая Ташлыкова, уроженка ст. Бурея. Жена Поликанова Виктора Романовича (брак 12.10.1948); жила с семьёй в пос. Приамурский (Еврейская автономная обл.). Мать Владимира (17.08.1949), Сергея (28.08.1951) и Елены (01.08.1955)' },
+    { id: 'polianova_vera', surname: 'Поликанова', name: 'Вера', patronymic: 'Романовна', maiden: '',
+      birth: '', death: '', sex: 'F', place: '',
+      bio: 'Дочь Поликанова Романа Яковлевича и Поликановой (урожд. Крыжановской) Марии Ивановны (Яновны); сестра Раисы Романовны и Виктора Романовича' },
+    { id: 'polianov_vladimir', surname: 'Поликанов', name: 'Владимир', patronymic: 'Викторович', maiden: '',
+      birth: '17.08.1949', death: '', sex: 'M', place: 'Хабаровск',
+      bio: 'Сын Поликанова Виктора Романовича и Тамары Степановны (урожд. Ташлыковой); брат Сергея (28.08.1951) и Елены (01.08.1955); внук Поликанова Романа Яковлевича и Марии Ивановны (Яновны); племянник Раисы Романовны Поликановой. Родился 17.08.1949; по семейным данным — в Хабаровске (в школьной биографии отца сказано «там же» при пос. Учама — уточнить). Отчество восстановлено по отцу' },
+    { id: 'polianov_sergey', surname: 'Поликанов', name: 'Сергей', patronymic: 'Викторович', maiden: '',
+      birth: '28.08.1951', death: '', sex: 'M', place: 'пос. Учама (Хабаровский край)',
+      bio: 'Сын Поликанова Виктора Романовича и Тамары Степановны (урожд. Ташлыковой); брат Владимира (17.08.1949) и Елены (01.08.1955); внук Поликанова Романа Яковлевича и Марии Ивановны (Яновны). Родился 28.08.1951 (по школьной биографии отца — в пос. Учама, где семья жила в 1951 г.). Отчество восстановлено по отцу' },
+    { id: 'polianova_elena', surname: 'Поликанова', name: 'Елена', patronymic: 'Викторовна', maiden: '',
+      birth: '01.08.1955', death: '', sex: 'F', place: 'пос. прииска Сомнительный (Хабаровский край)',
+      bio: 'Дочь Поликанова Виктора Романовича и Тамары Степановны (урожд. Ташлыковой); сестра Владимира (17.08.1949) и Сергея (28.08.1951); внучка Поликанова Романа Яковлевича и Марии Ивановны (Яновны). Родилась 01.08.1955 в посёлке прииска Сомнительный. Отчество восстановлено по отцу. Возможно, это и есть «Наумова Елена» (уточнить — по данным родных, Наумова Елена названа внучкой Поликанова Сергея Яковлевича)' },
+    { id: 'kikot_maria', surname: 'Кикоть', name: 'Мария', patronymic: 'Ефимовна', maiden: 'Телина',
+      birth: '06.02.1930', death: '', sex: 'F', place: 'Днепропетровск',
+      bio: 'Урождённая Телина, Кикоть — по мужу. Дочь Телиной (урожд. Крыжановской) Анны Ивановны (Яновны) и Ефима Телина. 06.02.2021 исполнилось 91 год' },
+    { id: 'bitsine_lyudmila', surname: 'Бицинэ', name: 'Людмила', patronymic: 'Семёновна', maiden: 'Редькова',
+      birth: '17.07.1955', death: '', sex: 'F', place: 'Рига (Латвия)',
+      bio: 'Внучка Крыжановского Ивана Ивановича (Яновича). 17.07.2020 исполнилось 65 лет. Вероятно, дочь Семёна Редькова и Марии Ивановны (Яновны) — младшая сестра Тамары Семёновны (по отчеству и возрасту; требует подтверждения). Бицинэ — по мужу, девичья — Редькова' },
+    { id: 'loshitskaya_lidia', surname: 'Лошицкая', name: 'Лидия', patronymic: '', maiden: '',
+      birth: '24.05.1956', death: '', sex: 'F', place: 'Украина',
+      bio: 'Внучка Телиной (урожд. Крыжановской) Анны Ивановны (Яновны). 24.05.2021 исполнилось 65 лет. Вероятно, дочь Марии Ефимовны Кикоть (по поколениям и датам; требует подтверждения). Лошицкая — по мужу' },
+    { id: 'krasnov_sergey', surname: 'Краснов', name: 'Сергей', patronymic: '', maiden: '',
+      birth: '22.04.1981', death: '', sex: 'M', place: 'Днепропетровск (Днепр)',
+      bio: 'Правнук Телиной (урожд. Крыжановской) Анны Ивановны (Яновны). 22.04.2021 исполнилось 40 лет. Вероятно, сын Лидии Лошицкой (требует подтверждения)' },
+    { id: 'evgenia_riga', surname: '', name: 'Евгения', patronymic: '', maiden: '',
+      birth: '02.02.1989', death: '', sex: 'F', place: 'Рига (Латвия)',
+      bio: 'Кровная родственница; предположительно, дочь Людмилы Семёновны Бицинэ (урожд. Редьковой) и племянница Тамары Семёновны (Тамара Семёновна — её тётя, мать — сестра Тамары). Двоюродная/троюродная сестра Дениса Крыжановского (сына Евгения Крыжановского). Мать Дарьи Большаковой (род. 29.06.2011). Фамилия и отчество пока неизвестны' },
+    { id: 'bolshakova_daria', surname: 'Большакова', name: 'Дарья', patronymic: '', maiden: '',
+      birth: '29.06.2011', death: '', sex: 'F', place: 'Рига (Латвия)',
+      bio: 'Дочь Евгении из Риги (род. 02.02.1989); 29.06.2026 исполнилось 15 лет. Фамилия Большакова — вероятно, по отцу. Отчество неизвестно' },
+    { id: 'kutakova_natalya', surname: 'Кутакова', name: 'Наталья', patronymic: '', maiden: 'Редькова',
+      birth: '05.03.1973', death: '', sex: 'F', place: 'Рига (Латвия)',
+      bio: 'Урождённая Редькова (вероятно), Кутакова — по мужу. Внучка Марии Ивановны (Яновны) Редьковой; вероятно, дочь Марии Ивановны и Семёна Редькова, сестра Тамары Семёновны, Людмилы Семёновны и Светланы. 05.03.2023 исполнилось 50 лет. Мать Владиславы (12.04.2006) и Анны (29.07.2011). Родство требует подтверждения' },
+    { id: 'voitsekhovich_svetlana', surname: 'Войцехович', name: 'Светлана', patronymic: '', maiden: 'Редькова',
+      birth: '', death: '', sex: 'F', place: 'Рига (Латвия)',
+      bio: 'Урождённая Редькова, Войцехович — по мужу. День рождения — 05.10 (год неизвестен). Тётя Кутаковой Анны (и Владиславы); вероятно, дочь Марии Ивановны (Яновны) и Семёна Редькова, сестра Натальи Кутаковой, Тамары Семёновны, Людмилы Семёновны. Мать Владелены (род. 23.10.1990). Родство требует подтверждения' },
+    { id: 'voitsekhovich_vladlena', surname: 'Войцехович', name: 'Владелена', patronymic: '', maiden: '',
+      birth: '23.10.1990', death: '', sex: 'F', place: 'Латвия',
+      bio: 'Дочь Светланы Войцехович (урожд. Редьковой); 23.10.2027 исполнится 37 лет (род. 23.10.1990). Родственница по линии Крыжановских. Отчество неизвестно' },
+    { id: 'kutakova_vladislava', surname: 'Кутакова', name: 'Владислава', patronymic: '', maiden: '',
+      birth: '12.04.2006', death: '', sex: 'F', place: 'Рига (Латвия)',
+      bio: 'Дочь Натальи Кутаковой; правнучка Марии Ивановны (Яновны) Редьковой. 12.04.2026 исполнилось 20 лет. Домашнее имя — Влада' },
+    { id: 'kutakova_anna', surname: 'Кутакова', name: 'Анна', patronymic: '', maiden: '',
+      birth: '29.07.2011', death: '', sex: 'F', place: 'Рига (Латвия)',
+      bio: 'Дочь Натальи Кутаковой; правнучка Марии Ивановны (Яновны) Редьковой. 29.07.2026 исполнилось 15 лет. Племянница Светланы Войцехович (урожд. Редьковой)' },
+    { id: 'evgeny_kr', surname: 'Крыжановский', name: 'Евгений', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'M', place: '',
+      bio: 'Умер в Москве. Муж Жанны, отец Алеси и Дениса; брат Марины Крыжановской. Вероятно, сын Марии Ивановны (Яновны) Крыжановской — брат Тамары Семёновны и Людмилы Семёновны (по семейным данным, Евгения и Тамару вырастила одна женщина; требует подтверждения). Причина гипотезы: его сын Денис — двоюродный/троюродный брат Евгении из Риги (дочери Людмилы Семёновны)' },
+    { id: 'zhanna', surname: 'Крыжановская', name: 'Жанна', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'F', place: 'Беларусь',
+      bio: 'Жена Евгения Крыжановского, взяла его фамилию — Крыжановская; мать Алеси и Дениса. Из Беларуси; её отец живёт в Поставах (Витебская обл., Беларусь). К Евгении из Риги отношения не имеет. Девичья фамилия и отчество неизвестны' },
+    { id: 'alesya_kr', surname: 'Крыжановская', name: 'Алеся', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'F', place: '',
+      bio: 'Дочь Евгения Крыжановского и Жанны, сестра Дениса. Отчество и год рождения неизвестны' },
+    { id: 'denis_kr', surname: 'Крыжановский', name: 'Денис', patronymic: 'Евгеньевич', maiden: '',
+      birth: '', death: '', sex: 'M', place: '',
+      bio: 'Сын Евгения Крыжановского и Жанны; двоюродный/троюродный брат Евгении из Риги (02.02.1989) — на её странице в Одноклассниках указан братом. Отчество восстановлено по отцу' },
+    { id: 'marina_kr', surname: 'Фисенко', name: 'Марина', patronymic: '', maiden: 'Крыжановская',
+      birth: '', death: '', sex: 'F', place: 'Ставрополь',
+      bio: 'Урождённая Крыжановская, Фисенко — по мужу. Сестра Евгения Крыжановского, живёт в Ставрополе. Вероятно, дочь Марии Ивановны (Яновны) Крыжановской (требует подтверждения). Муж — Василий Фисенко, дочери Ульяна и Ирина' },
+    { id: 'vasily_savenko', surname: 'Фисенко', name: 'Василий', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'M', place: 'Ставрополь',
+      bio: 'Муж Марины Крыжановской, отец Ульяны и Ирины; живёт в Ставрополе. Отчество неизвестно' },
+    { id: 'ulyana_savenko', surname: 'Фисенко', name: 'Ульяна', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'F', place: 'Ставрополь (предположительно)',
+      bio: 'Дочь Марины Крыжановской и Василия Фисенко, сестра Ирины; живёт предположительно в Ставрополе. Фамилия Фисенко — вероятно (по словам родных). Отчество и год рождения неизвестны' },
+    { id: 'irina_savenko', surname: 'Савенко', name: 'Ирина', patronymic: '', maiden: 'Фисенко',
+      birth: '', death: '', sex: 'F', place: 'Москва',
+      bio: 'Дочь Марины Крыжановской и Василия Фисенко; урождённая Фисенко, Савенко — по мужу. Родилась в Ставрополе, сейчас живёт в Москве; мать Андрея Савенко. Отчество и год рождения неизвестны' },
+    { id: 'andrey_savenko', surname: 'Савенко', name: 'Андрей', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'M', place: 'Москва',
+      bio: 'Сын Ирины Савенко; родился в Ставрополе, сейчас живёт в Москве. Отчество и год рождения неизвестны' },
+    { id: 'vera_skoblik', surname: 'Скоблик', name: 'Вера', patronymic: 'Ивановна', maiden: '',
+      birth: '', death: '', sex: 'F', place: '',
+      bio: 'Мать Валентины, Григория и Виктора Скоблик. Мать Веры — Мария. Муж — Михаил Скоблик (имя восстановлено по отчеству Валентины). Девичья фамилия Веры пока неизвестна' },
+    { id: 'tatyana_sopova', surname: 'Сопова', name: 'Татьяна', patronymic: 'Викторовна', maiden: '',
+      birth: '', death: '', sex: 'F', place: 'Саки, Крым',
+      bio: 'Родная сестра Виктора Викторовича; живёт в Саках (Крым). Отчество восстановлено по отцу — Виктору Семёновичу' },
+
+    /* --- Родители, их братья и сёстры, супруги --- */
+    { id: 'vitaly', surname: 'Сопов', name: 'Виталий', patronymic: 'Викторович', maiden: '',
+      birth: '10.04.1972', death: '', sex: 'M', place: 'Саки, Крым',
+      bio: 'В Саках (Крым) живут его тётя Татьяна Викторовна и двоюродные братья Сергей и Ярослав с семьями' },
+    { id: 'olga', surname: 'Сопова', name: 'Ольга', patronymic: 'Вячеславовна', maiden: 'Галкина',
+      birth: '08.11.1970', death: '', sex: 'F', place: '', bio: '' },
+    { id: 'oleg', surname: 'Осиевский', name: 'Олег', patronymic: 'Маратович', maiden: '',
+      birth: '19.08.1964', death: '', sex: 'M', place: '', bio: '' },
+    { id: 'valentina', surname: 'Осиевская', name: 'Валентина', patronymic: 'Михайловна', maiden: 'Скоблик',
+      birth: '07.06.196?', death: '', sex: 'F', place: 'с. Деревины, Черниговская обл. (Украина), у границы с Беларусью',
+      bio: 'Урождённая Скоблик, родом из села Деревины Черниговской области (Украина), недалеко от границы с Беларусью. Год рождения — 1960-е (точнее неизвестно). Братья — Григорий и Виктор Скоблик' },
+    { id: 'skoblik_gr', surname: 'Скоблик', name: 'Григорий', patronymic: 'Михайлович', maiden: '',
+      birth: '', death: '', sex: 'M', place: '',
+      bio: 'Родной брат Валентины Михайловны Осиевской (урожд. Скоблик). Отчество восстановлено по отцу — Михаилу Скоблику. Отец Дмитрия и Оксаны' },
+    { id: 'skoblik_vik', surname: 'Скоблик', name: 'Виктор', patronymic: 'Михайлович', maiden: '',
+      birth: '', death: '', sex: 'M', place: '',
+      bio: 'Родной брат Валентины Михайловны Осиевской (урожд. Скоблик). Отчество восстановлено по отцу — Михаилу Скоблику' },
+    { id: 'maria', surname: 'Ковалёва', name: 'Мария', patronymic: 'Викторовна', maiden: 'Сопова',
+      birth: '05.03.1985', death: '', sex: 'F', place: 'Верхнедвинск (Беларусь)',
+      bio: 'Родная сестра Виталия Викторовича. Родилась в Верхнедвинске, пока семья переезжала по службе отца. Муж — Пётр Ковалёв. Внучка Марии Ивановны (Яновны) Крыжановской (Редьковой), правнучка Крыжановского Ивана Ивановича (Яновича)' },
+    { id: 'kovalev_petr', surname: 'Ковалёв', name: 'Пётр', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'M', place: '', bio: 'Муж Марии Викторовны (урожд. Соповой)' },
+    { id: 'oleg_galin', surname: 'Галкин', name: 'Олег', patronymic: 'Вячеславович', maiden: '',
+      birth: '08.12.1972', death: '', sex: 'M', place: '', bio: 'Родной брат Ольги Вячеславовны' },
+    { id: 'tatyana', surname: 'Козлова', name: 'Татьяна', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'F', place: '', bio: 'Бывшая жена Олега Вячеславовича Галкина' },
+    { id: 'svetlana', surname: 'Галкина', name: 'Светлана', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'F', place: '', bio: 'Жена Олега Вячеславовича Галкина' },
+    { id: 'sergey', surname: 'Сопов', name: 'Сергей', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'M', place: 'Саки, Крым', bio: 'Сын Татьяны Викторовны Соповой; живёт в Саках (Крым)' },
+    { id: 'olga_s', surname: 'Сопова', name: 'Ольга', patronymic: '', maiden: 'Бажина',
+      birth: '', death: '', sex: 'F', place: '', bio: 'Урождённая Бажина; жена Сергея Сопова (Саки, Крым)' },
+    { id: 'yaroslav', surname: 'Сопов', name: 'Ярослав', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'M', place: 'Саки, Крым', bio: 'Сын Татьяны Викторовны Соповой; живёт в Саках (Крым)' },
+    { id: 'tatyana_s', surname: 'Сопова', name: 'Татьяна', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'F', place: '', bio: 'Жена Ярослава Сопова' },
+
+    /* --- Младшее поколение --- */
+    { id: 'alexandra', surname: 'Сопова', name: 'Александра', patronymic: 'Витальевна', maiden: '',
+      birth: '18.10.1994', death: '', sex: 'F', place: 'Минск', bio: '' },
+    { id: 'andrey', surname: 'Сопов', name: 'Андрей', patronymic: 'Витальевич', maiden: '',
+      birth: '27.01.1999', death: '', sex: 'M', place: 'Минск', bio: '' },
+    { id: 'konstantin', surname: 'Осиевский', name: 'Константин', patronymic: 'Олегович', maiden: '',
+      birth: '28.09.1992', death: '', sex: 'M', place: 'Минск', bio: '' },
+    { id: 'viktor_os', surname: 'Осиевский', name: 'Виктор', patronymic: 'Маратович', maiden: '',
+      birth: '', death: '', sex: 'M', place: '',
+      bio: 'Второй сын Марата Константиновича и Тамары; брат Олега Маратовича. Отчество восстановлено по отцу' },
+    { id: 'marina', surname: 'Осиевская', name: 'Марина', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'F', place: '', bio: 'Жена Виктора Маратовича Осиевского' },
+    { id: 'evgeny_os', surname: 'Осиевский', name: 'Евгений', patronymic: 'Викторович', maiden: '',
+      birth: '', death: '', sex: 'M', place: '',
+      bio: 'Сын Виктора Маратовича и Марины. Отчество восстановлено по отцу' },
+    { id: 'anastasia_os', surname: 'Осиевская', name: 'Анастасия', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'F', place: '', bio: 'Жена Евгения Викторовича Осиевского' },
+    { id: 'vladislav', surname: 'Осиевский', name: 'Владислав', patronymic: 'Евгеньевич', maiden: '',
+      birth: '', death: '', sex: 'M', place: '',
+      bio: 'Сын Евгения Викторовича и Анастасии. Отчество восстановлено по отцу' },
+    { id: 'pavel_os', surname: 'Осиевский', name: 'Павел', patronymic: 'Викторович', maiden: '',
+      birth: '', death: '', sex: 'M', place: '',
+      bio: 'Сын Виктора Маратовича и Марины. Отчество восстановлено по отцу' },
+    { id: 'skoblik_dmitry', surname: 'Скоблик', name: 'Дмитрий', patronymic: 'Григорьевич', maiden: '',
+      birth: '', death: '', sex: 'M', place: 'под Гомелем (Беларусь)',
+      bio: 'Сын Григория Михайловича Скоблика; отчество восстановлено по отцу. Живёт под Гомелем' },
+    { id: 'skoblik_oksana', surname: 'Скоблик', name: 'Оксана', patronymic: 'Григорьевна', maiden: '',
+      birth: '', death: '', sex: 'F', place: 'предположительно под Черниговом (Украина)',
+      bio: 'Дочь Григория Михайловича Скоблика; отчество восстановлено по отцу. Фамилия могла измениться после замужества; живёт предположительно под Черниговым' },
+    { id: 'ekaterina', surname: 'Галкина', name: 'Екатерина', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'F', place: '', bio: 'Дочь Олега Вячеславовича и Татьяны (Козловой)' },
+    { id: 'egor', surname: 'Сопов', name: 'Егор', patronymic: 'Ярославович', maiden: '',
+      birth: '', death: '', sex: 'M', place: '',
+      bio: 'Сын Ярослава и Татьяны Соповых. Отчество восстановлено по отцу' },
+    { id: 'daniil', surname: 'Галкин', name: 'Даниил', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'M', place: '', bio: 'Сын Олега Вячеславовича и Светланы Галкиной' },
+    { id: 'oksana', surname: 'Асташевич', name: 'Оксана', patronymic: 'Брониславовна', maiden: '',
+      birth: '04.03.1972', death: '', sex: 'F', place: '', bio: 'Дочь Лилии Павловны (Галкиной) и Бронислава Асташевича' },
+    { id: 'pavel', surname: 'Ковалёв', name: 'Павел', patronymic: 'Петрович', maiden: '',
+      birth: '', death: '', sex: 'M', place: '', bio: 'Сын Марии Викторовны и Петра Ковалёва' },
+    { id: 'evgeny', surname: 'Ковалёв', name: 'Евгений', patronymic: 'Петрович', maiden: '',
+      birth: '', death: '', sex: 'M', place: '', bio: 'Сын Марии Викторовны и Петра Ковалёва' },
+    { id: 'nastya', surname: 'Сопова', name: 'Анастасия', patronymic: '', maiden: '',
+      birth: '05.03.199?', death: '', sex: 'F', place: 'Саки, Крым',
+      bio: 'Дочь Сергея и Ольги Соповых; домашнее имя — Настя. Точный год рождения неизвестен (1990-е)' },
+    { id: 'andrey_s', surname: 'Сопов', name: 'Андрей', patronymic: '', maiden: '',
+      birth: '', death: '', sex: 'M', place: '', bio: 'Сын Сергея и Ольги Соповых' }
+  ],
+  families: [
+    { id: 'fam_kr_ivan', husband: 'kryzhanovsky_ivan', wife: 'ulyana_kr', children: ['baikova_vera', 'anna_telina', 'maria_redkova'], marriage: '', place: '' },
+    { id: 'fam_baikova', husband: '', wife: 'baikova_vera', children: ['baikov_igor'], marriage: '', place: '' },
+    { id: 'fam_telin', husband: 'telin_efim', wife: 'anna_telina', children: ['kikot_maria'], marriage: '', place: '' },
+    { id: 'fam_polianov_yakov', husband: 'polianov_yakov', wife: '', children: ['polianov_roman'], marriage: '', place: '' },
+    { id: 'fam_politanov', husband: 'polianov_roman', wife: 'maria_redkova', children: ['polianova_raisa', 'polianov_viktor', 'polianova_vera'], marriage: '', place: '' },
+    { id: 'fam_viktor_polianov', husband: 'polianov_viktor', wife: 'polianova_tamara_step', children: ['polianov_vladimir', 'polianov_sergey', 'polianova_elena'], marriage: '12.10.1948', place: '' },
+    { id: 'fam_evgenia_riga', husband: '', wife: 'evgenia_riga', children: ['bolshakova_daria'], marriage: '', place: '' },
+    { id: 'fam_redkov', husband: '', wife: 'maria_redkova', children: ['tamara', 'bitsine_lyudmila', 'evgeny_kr', 'marina_kr', 'kutakova_natalya', 'voitsekhovich_svetlana'], marriage: '', place: '' },
+    { id: 'fam_kutakova', husband: '', wife: 'kutakova_natalya', children: ['kutakova_vladislava', 'kutakova_anna'], marriage: '', place: '' },
+    { id: 'fam_voitsekhovich', husband: '', wife: 'voitsekhovich_svetlana', children: ['voitsekhovich_vladlena'], marriage: '', place: '' },
+    { id: 'fam_evgeny_kr', husband: 'evgeny_kr', wife: 'zhanna', children: ['alesya_kr', 'denis_kr'], marriage: '', place: '' },
+    { id: 'fam_marina_savenko', husband: 'vasily_savenko', wife: 'marina_kr', children: ['ulyana_savenko', 'irina_savenko'], marriage: '', place: '' },
+    { id: 'fam_irina_savenko', husband: '', wife: 'irina_savenko', children: ['andrey_savenko'], marriage: '', place: '' },
+    { id: 'fam_kikot', husband: '', wife: 'kikot_maria', children: ['loshitskaya_lidia'], marriage: '', place: '' },
+    { id: 'fam_loshitskaya', husband: '', wife: 'loshitskaya_lidia', children: ['krasnov_sergey'], marriage: '', place: '' },
+    { id: 'fam_bitsine', husband: '', wife: 'bitsine_lyudmila', children: ['evgenia_riga'], marriage: '', place: '' },
+    { id: 'fam_voyn_gr', husband: '', wife: 'viktor_voyn', children: ['karl_voyn'], marriage: '', place: '' },
+    { id: 'fam_karl', husband: 'karl_voyn', wife: 'maria_yanina_mom', children: ['yanina'], marriage: '', place: '' },
+    { id: 'fam_zinevich', husband: 'alexander_zinevich', wife: 'maria_yanina_mom', children: ['tatyana_zinevich'], marriage: '', place: '' },
+    { id: 'fam_tatyana', husband: '', wife: 'tatyana_zinevich', children: ['svetlana_zinevich'], marriage: '', place: '' },
+    { id: 'fam_viktor_sem', husband: 'viktor_sem', wife: 'evfrosinya', children: ['viktor', 'tatyana_sopova'], marriage: '', place: '' },
+    { id: 'fam_pavel_ilyich', husband: 'pavel_ilyich', wife: 'albina', children: ['vyacheslav', 'liliya', 'valery'], marriage: '', place: '' },
+    { id: 'fam_os_konstantin', husband: 'os_konstantin', wife: '', children: ['marat'], marriage: '', place: '' },
+    { id: 'fam_liliya', husband: 'bronislav', wife: 'liliya', children: ['oksana'], marriage: '', place: '' },
+    { id: 'fam_viktor', husband: 'viktor', wife: 'tamara', children: ['vitaly', 'maria'], marriage: '', place: '' },
+    { id: 'fam_vyacheslav', husband: 'vyacheslav', wife: 'yanina', children: ['olga', 'oleg_galin'], marriage: '', place: '' },
+    { id: 'fam_marat', husband: 'marat', wife: 'tamara_os', children: ['oleg', 'viktor_os'], marriage: '', place: '' },
+    { id: 'fam_viktor_os', husband: 'viktor_os', wife: 'marina', children: ['evgeny_os', 'pavel_os'], marriage: '', place: '' },
+    { id: 'fam_evgeny_os', husband: 'evgeny_os', wife: 'anastasia_os', children: ['vladislav'], marriage: '', place: '' },
+    { id: 'fam_valery', husband: 'valery', wife: 'galina', children: ['oleg_val', 'alexander_val'], marriage: '', place: '' },
+    { id: 'fam_vitaly', husband: 'vitaly', wife: 'olga', children: ['alexandra', 'andrey'], marriage: '', place: '' },
+    { id: 'fam_oleg', husband: 'oleg', wife: 'valentina', children: ['konstantin'], marriage: '', place: '' },
+    { id: 'fam_maria_vera', husband: '', wife: 'maria_vera', children: ['vera_skoblik'], marriage: '', place: '' },
+    { id: 'fam_vera', husband: '', wife: 'vera_skoblik', children: ['valentina', 'skoblik_gr', 'skoblik_vik'], marriage: '', place: '' },
+    { id: 'fam_skoblik_gr', husband: 'skoblik_gr', wife: '', children: ['skoblik_dmitry', 'skoblik_oksana'], marriage: '', place: '' },
+    { id: 'fam_alexandra', husband: 'konstantin', wife: 'alexandra', children: [], marriage: '', place: '' },
+    { id: 'fam_oleg_tatyana', husband: 'oleg_galin', wife: 'tatyana', children: ['ekaterina'], marriage: '', place: '', note: 'бывший брак' },
+    { id: 'fam_oleg_svetlana', husband: 'oleg_galin', wife: 'svetlana', children: ['daniil'], marriage: '', place: '' },
+    { id: 'fam_maria', husband: 'kovalev_petr', wife: 'maria', children: ['pavel', 'evgeny'], marriage: '', place: '' },
+    { id: 'fam_tatyana_sopova', husband: '', wife: 'tatyana_sopova', children: ['sergey', 'yaroslav'], marriage: '', place: '' },
+    { id: 'fam_sergey', husband: 'sergey', wife: 'olga_s', children: ['nastya', 'andrey_s'], marriage: '', place: '' },
+    { id: 'fam_yaroslav', husband: 'yaroslav', wife: 'tatyana_s', children: ['egor'], marriage: '', place: '' }
+  ]
+};
+
+/* ====================== ЛОГИЧЕСКАЯ ЧАСТЬ (не трогать) ====================== */
+const NODE_W = 224, NODE_H = 122, SPOUSE_GAP = 46, UNIT_GAP = 58, LEVEL_GAP = 96;
+const PAD_X = 172, PAD_Y = 64;
+const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+
+const personById = new Map(DATA.people.map(p => [p.id, p]));
+const familyById = new Map(DATA.families.map(f => [f.id, f]));
+
+/* Фамильные группы для шапки и подсветки: мужская и женская формы — одна фамилия */
+const SURNAME_GROUPS = [
+  { label: 'Осиевские', surnames: ['Осиевский', 'Осиевская'] },
+  { label: 'Соповы', surnames: ['Сопов', 'Сопова'] },
+  { label: 'Галкины', surnames: ['Галкин', 'Галкина'] },
+  { label: 'Поликановы', surnames: ['Поликанов', 'Поликанова'] },
+  { label: 'Скоблики', surnames: ['Скоблик'] },
+  { label: 'Крыжановские', surnames: ['Крыжановский', 'Крыжановская'] },
+  { label: 'Ковалёвы', surnames: ['Ковалёв', 'Ковалёва'] },
+  { label: 'Кутаковы', surnames: ['Кутакова'] },
+  { label: 'Фисенко', surnames: ['Фисенко'] },
+  { label: 'Асташевичи', surnames: ['Асташевич'] },
+  { label: 'Войниловичи', surnames: ['Войнилович'] },
+  { label: 'Войцеховичи', surnames: ['Войцехович'] },
+  { label: 'Зиневичи', surnames: ['Зиневич'] },
+  { label: 'Савенко', surnames: ['Савенко'] },
+  { label: 'Байковы', surnames: ['Байков', 'Байкова'] },
+  { label: 'Бицинэ', surnames: ['Бицинэ'] },
+  { label: 'Большаковы', surnames: ['Большакова'] },
+  { label: 'Кикоть', surnames: ['Кикоть'] },
+  { label: 'Козловы', surnames: ['Козлова'] },
+  { label: 'Красновы', surnames: ['Краснов'] },
+  { label: 'Лошицкие', surnames: ['Лошицкая'] },
+  { label: 'Телины', surnames: ['Телин', 'Телина'] },
+  /* Фамилии, которые встречаются только как девичьи (урождённые) */
+  { label: 'Редьковы', surnames: ['Редьков', 'Редькова'], maidenOnly: true },
+  { label: 'Беляк', surnames: ['Беляк'], maidenOnly: true },
+  { label: 'Медведевы', surnames: ['Медведев', 'Медведева'], maidenOnly: true },
+  { label: 'Гаркуша', surnames: ['Гаркуша'], maidenOnly: true },
+  { label: 'Регентовы', surnames: ['Регентов', 'Регентова'], maidenOnly: true },
+  { label: 'Ташлыковы', surnames: ['Ташлыков', 'Ташлыкова'], maidenOnly: true },
+  { label: 'Бажины', surnames: ['Бажин', 'Бажина'], maidenOnly: true }
+];
+/* Возвращает нынешних носителей фамилии (primary) и женщин, родившихся с ней (born) */
+function surnameMatches(label) {
+  const g = SURNAME_GROUPS.find(x => x.label === label);
+  const primary = new Set(), born = new Set();
+  if (g) {
+    const forms = new Set(g.surnames);
+    DATA.people.forEach(p => {
+      if (forms.has(p.surname)) primary.add(p.id);
+      else if (p.maiden && forms.has(p.maiden)) born.add(p.id);
+    });
+  }
+  return { primary, born, hits: new Set([...primary, ...born]) };
+}
+function surnamePeople(label) { return surnameMatches(label).hits; }
+
+function rowY(depth) { return depth * (NODE_H + LEVEL_GAP); }
+function givenName(p) { return [p.name, p.patronymic].filter(Boolean).join(' '); }
+function shiftLink(l, dx) {
+  return { ...l, points: l.points.map(([x, y]) => [x + dx, y]) };
+}
+
+/* ---------- 1. Граф: поколения и «ячейки» (пары, супружеские группы, одиночки) ---------- */
+function buildUnits() {
+  const parentFam = new Map();   // человек -> семья, где он ребёнок
+  DATA.families.forEach(f => {
+    (f.children || []).forEach(c => { if (personById.has(c) && !parentFam.has(c)) parentFam.set(c, f); });
+  });
+
+  /* Поколения (строки) выравниваются относительно фокусного человека:
+     родители — на строку выше, дети — на строку ниже, супруги — на одной строке.
+     Поэтому предки супруга/супруги автоматически встают над своей ветвью. */
+  const depth = new Map();
+  {
+    const adj = new Map();
+    const addEdge = (a, b, delta) => { // строка(b) = строка(a) + delta
+      if (!personById.has(a) || !personById.has(b)) return;
+      if (!adj.has(a)) adj.set(a, []);
+      if (!adj.has(b)) adj.set(b, []);
+      adj.get(a).push([b, delta]);
+      adj.get(b).push([a, -delta]);
+    };
+    for (const f of DATA.families) {
+      const pars = [f.husband, f.wife].filter(id => id && personById.has(id));
+      if (pars.length === 2) addEdge(pars[0], pars[1], 0);
+      for (const c of (f.children || [])) {
+        if (!personById.has(c)) continue;
+        for (const par of pars) addEdge(par, c, 1);
+      }
+    }
+    const bfs = (start, startRow) => {
+      const queue = [start];
+      depth.set(start, startRow);
+      while (queue.length) {
+        const cur = queue.shift();
+        for (const [nb, delta] of adj.get(cur) || []) {
+          if (!depth.has(nb)) {
+            depth.set(nb, depth.get(cur) + delta);
+            queue.push(nb);
+          }
+        }
+      }
+    };
+    const focus = personById.has(FOCUS_PERSON) ? FOCUS_PERSON : (DATA.people[0] && DATA.people[0].id);
+    if (focus) bfs(focus, 0);
+    for (const p of DATA.people) if (!depth.has(p.id)) bfs(p.id, 0);
+    /* Нормализуем: самая верхняя строка = 0 */
+    const minDepth = Math.min(0, ...depth.values());
+    for (const p of DATA.people) depth.set(p.id, depth.get(p.id) - minDepth);
+  }
+
+  /* Супружеские связи: компоненты связности становятся «ячейками» */
+  const spouseAdj = new Map();          // человек -> Set супругов
+  const inSpouseComponent = new Set();  // все, кто указан супругом/родителем в семье
+  for (const f of DATA.families) {
+    const members = [f.husband, f.wife].filter(id => id && personById.has(id));
+    if (!members.length) continue;
+    members.forEach(id => inSpouseComponent.add(id));
+    if (members.length === 2) {
+      const [a, b] = members;
+      if (!spouseAdj.has(a)) spouseAdj.set(a, new Set());
+      if (!spouseAdj.has(b)) spouseAdj.set(b, new Set());
+      spouseAdj.get(a).add(b);
+      spouseAdj.get(b).add(a);
+    }
+  }
+
+  const units = [];
+  const unitOfFamily = new Map();
+  const visited = new Set();
+
+  function addUnit(members, families) {
+    const u = {
+      id: 'u' + units.length,
+      members,
+      families,
+      depth: Math.max(...members.map(id => depth.get(id)))
+    };
+    members.forEach(id => depth.set(id, u.depth));
+    units.push(u);
+    families.forEach(f => unitOfFamily.set(f.id, u));
+    return u;
+  }
+
+  for (const start of inSpouseComponent) {
+    if (visited.has(start) || !spouseAdj.has(start)) continue;
+    const comp = [];
+    const stack = [start];
+    visited.add(start);
+    while (stack.length) {
+      const cur = stack.pop();
+      comp.push(cur);
+      for (const nb of spouseAdj.get(cur) || []) {
+        if (!visited.has(nb)) { visited.add(nb); stack.push(nb); }
+      }
+    }
+    if (comp.length === 2) {
+      const [a, b] = comp;
+      const first = personById.get(a).sex === 'M' ? a : b;
+      const second = first === a ? b : a;
+      const fams = DATA.families.filter(f => {
+        const mem = [f.husband, f.wife].filter(id => id && personById.has(id));
+        return mem.length === 2 && comp.every(x => mem.includes(x));
+      });
+      addUnit([first, second], fams);
+    } else {
+      /* «Звезда»: человек с несколькими супругами — он в центре, супруги по сторонам */
+      const center = comp.reduce((best, id) =>
+        ((spouseAdj.get(id) || new Set()).size > (spouseAdj.get(best) || new Set()).size ? id : best), comp[0]);
+      const spouses = comp.filter(id => id !== center);
+      const left = [], right = [];
+      spouses.forEach((s, i) => { (i % 2 === 0 ? left : right).push(s); });
+      left.reverse();
+      const members = [...left, center, ...right];
+      const fams = DATA.families.filter(f => {
+        const mem = [f.husband, f.wife].filter(id => id && personById.has(id));
+        return mem.includes(center);
+      });
+      addUnit(members, fams);
+    }
+  }
+
+  /* Семьи, где указан только один супруг/родитель */
+  for (const f of DATA.families) {
+    if (unitOfFamily.has(f.id)) continue;
+    const members = [f.husband, f.wife].filter(id => id && personById.has(id));
+    if (!members.length) continue;
+    const id = members[0];
+    const existing = units.find(u => u.members.includes(id));
+    if (existing) { existing.families.push(f); unitOfFamily.set(f.id, existing); }
+    else addUnit([id], [f]);
+  }
+
+  /* Люди вне браков и союзов */
+  const inUnit = new Set();
+  units.forEach(u => u.members.forEach(id => inUnit.add(id)));
+  for (const p of DATA.people) {
+    if (!inUnit.has(p.id)) {
+      units.push({ id: 'p:' + p.id, members: [p.id], families: [], depth: depth.get(p.id) });
+    }
+  }
+
+  /* Геометрия ячеек */
+  for (const u of units) {
+    u.size = u.members.length;
+    u.width = u.size * NODE_W + (u.size - 1) * SPOUSE_GAP;
+    u.center = 0;
+  }
+  const unitById = new Map(units.map(u => [u.id, u]));
+  const unitOfPerson = new Map();
+  units.forEach(u => u.members.forEach(m => unitOfPerson.set(m, u)));
+
+  function cardOffset(unit, personId) {
+    const idx = unit.members.indexOf(personId);
+    return (idx - (unit.members.length - 1) / 2) * (NODE_W + SPOUSE_GAP);
+  }
+  function unionOffset(unit, fam) {
+    const idxs = [fam.husband, fam.wife]
+      .filter(id => id && unit.members.includes(id))
+      .map(id => unit.members.indexOf(id));
+    if (!idxs.length) return 0;
+    const avgIdx = idxs.reduce((a, b) => a + b, 0) / idxs.length;
+    return (avgIdx - (unit.members.length - 1) / 2) * (NODE_W + SPOUSE_GAP);
+  }
+  function parentInfo(personId) {
+    const pf = parentFam.get(personId);
+    if (!pf) return null;
+    const pu = unitOfFamily.get(pf.id);
+    if (!pu) return null;
+    return { fam: pf, unit: pu };
+  }
+  function childrenOfFamily(fam) {
+    return (fam.children || [])
+      .filter(c => unitOfPerson.has(c))
+      .map(c => ({ personId: c, unit: unitOfPerson.get(c) }));
+  }
+  function childrenOfUnit(unit) {
+    const res = [];
+    unit.families.forEach(f => childrenOfFamily(f).forEach(ch => res.push({ ...ch, fam: f })));
+    return res;
+  }
+
+  /* Порядок в строках: обход от корневой семьи (предки мужа, предки жены, дети) */
+  const rootFam = familyById.get(ROOT_FAMILY) || DATA.families.find(f => (f.children || []).length);
+  const rootUnit = (rootFam && unitOfFamily.get(rootFam.id)) || units[0];
+  const seq = new Map();
+  let counter = 0;
+  (function visit(u) {
+    if (!u || seq.has(u.id)) return;
+    seq.set(u.id, counter++);
+    for (const m of u.members) {
+      const pi = parentInfo(m);
+      if (pi) visit(pi.unit);
+    }
+    for (const ch of childrenOfUnit(u)) visit(ch.unit);
+  })(rootUnit);
+  units.forEach(u => { if (!seq.has(u.id)) seq.set(u.id, counter++); });
+
+  const rows = new Map();
+  for (const u of units) {
+    if (!rows.has(u.depth)) rows.set(u.depth, []);
+    rows.get(u.depth).push(u);
+  }
+  const orderedRows = [...rows.keys()].sort((a, b) => a - b).map(d => ({
+    depth: d,
+    units: rows.get(d).sort((a, b) => seq.get(a.id) - seq.get(b.id))
+  }));
+
+  return { units, unitById, unitOfPerson, unitOfFamily, orderedRows, cardOffset, unionOffset, parentInfo, childrenOfFamily, childrenOfUnit };
+}
+
+/* ---------- 2. Горизонтальные координаты: желаемые позиции + равномерная укладка ---------- */
+function solveRow(rowUnits, desired) {
+  const Ls = [];
+  let L = 0;
+  rowUnits.forEach((u, i) => {
+    if (i > 0) {
+      const prev = rowUnits[i - 1];
+      L += (prev.width + u.width) / 2 + UNIT_GAP;
+    }
+    Ls.push(L);
+  });
+  /* Изотоническая регрессия (PAVA): s_0 <= s_1 <= ... , где center_i = s_i + L_i */
+  const blocks = [];
+  rowUnits.forEach((u, i) => {
+    const s = (desired.has(u.id) ? desired.get(u.id) : u.center) - Ls[i];
+    blocks.push({ sum: s, count: 1, start: i, end: i });
+    while (blocks.length > 1) {
+      const b = blocks[blocks.length - 1], a = blocks[blocks.length - 2];
+      if (a.sum / a.count <= b.sum / b.count) break;
+      a.sum += b.sum; a.count += b.count; a.end = b.end;
+      blocks.pop();
+    }
+  });
+  for (const b of blocks) {
+    const val = b.sum / b.count;
+    for (let k = b.start; k <= b.end; k++) rowUnits[k].center = val + Ls[k];
+  }
+}
+
+function computeLayout() {
+  const G = buildUnits();
+  const { units, orderedRows, cardOffset, unionOffset, parentInfo, childrenOfFamily } = G;
+
+  /* Начальная расстановка */
+  for (const row of orderedRows) {
+    let x = 0;
+    row.units.forEach(u => { u.center = x + u.width / 2; x += u.width + UNIT_GAP; });
+  }
+
+  /* Желаемая позиция ячейки: среднее из «под родителями» и «над детьми» */
+  function desiredOf(u) {
+    const contrib = [];
+    for (const m of u.members) {
+      const pi = parentInfo(m);
+      if (pi) contrib.push(pi.unit.center + unionOffset(pi.unit, pi.fam) - cardOffset(u, m));
+    }
+    for (const f of u.families) {
+      const kids = childrenOfFamily(f);
+      if (!kids.length) continue;
+      const xs = kids.map(k => k.unit.center + cardOffset(k.unit, k.personId));
+      const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+      const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
+      contrib.push((mid + mean) / 2 - unionOffset(u, f));
+    }
+    return contrib.length ? contrib.reduce((a, b) => a + b, 0) / contrib.length : null;
+  }
+  function solveAll() {
+    const desired = new Map();
+    for (const u of units) {
+      const d = desiredOf(u);
+      if (d != null) desired.set(u.id, d);
+    }
+    for (const row of orderedRows) solveRow(row.units, desired);
+  }
+  /* Ключ сортировки: куда ячейку тянут родители (или дети) */
+  function ancestorKey(u) {
+    const vals = [];
+    for (const m of u.members) {
+      const pi = parentInfo(m);
+      if (pi) vals.push(pi.unit.center + unionOffset(pi.unit, pi.fam) - cardOffset(u, m));
+    }
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : u.center;
+  }
+  function descendantKey(u) {
+    const vals = [];
+    for (const f of u.families) {
+      const kids = childrenOfFamily(f);
+      if (!kids.length) continue;
+      const xs = kids.map(k => k.unit.center + cardOffset(k.unit, k.personId));
+      const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+      const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
+      vals.push((mid + mean) / 2 - unionOffset(u, f));
+    }
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : u.center;
+  }
+  function sortRow(row, keyFn) {
+    const keyed = row.units.map((u, idx) => ({ u, idx, k: keyFn(u) }));
+    keyed.sort((a, b) => (a.k - b.k) || (a.idx - b.idx));
+    row.units = keyed.map(x => x.u);
+  }
+
+  /* Рёбра «родительская ячейка → дочерняя ячейка» для подсчёта пересечений */
+  const familyEdges = [];
+  for (const u of units) {
+    for (const f of u.families) {
+      const hasParent = [f.husband, f.wife].some(id => id && u.members.includes(id));
+      if (!hasParent) continue;
+      childrenOfFamily(f).forEach(k => familyEdges.push({ p: u, c: k.unit }));
+    }
+  }
+  function countCrossings() {
+    const pos = new Map();
+    orderedRows.forEach(row => row.units.forEach((u, i) => pos.set(u.id, i)));
+    let cnt = 0;
+    for (let i = 0; i < familyEdges.length; i++) {
+      const a = familyEdges[i];
+      for (let j = i + 1; j < familyEdges.length; j++) {
+        const b = familyEdges[j];
+        if (a.p.depth !== b.p.depth || a.p === b.p || a.c === b.c) continue;
+        const pa = pos.get(a.p.id), pb = pos.get(b.p.id), ca = pos.get(a.c.id), cb = pos.get(b.c.id);
+        if ((pa - pb) * (ca - cb) < 0) cnt++;
+      }
+    }
+    return cnt;
+  }
+
+  /* Порядок в строках: барицентры родителей (вниз) и детей (вверх) — начальное приближение */
+  solveAll();
+  for (let round = 0; round < 8; round++) {
+    for (let r = 1; r < orderedRows.length; r++) { sortRow(orderedRows[r], ancestorKey); solveAll(); }
+    for (let r = orderedRows.length - 2; r >= 0; r--) { sortRow(orderedRows[r], descendantKey); solveAll(); }
+  }
+  /* Поиск порядка с минимальным числом пересечений линий:
+     имитация отжига по перестановкам ячеек в строках (детерминированный генератор) */
+  let seed = 20261215;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  let bestScore = countCrossings();
+  let bestOrder = orderedRows.map(row => row.units.slice());
+  const RESTARTS = 6, ITER = 20000;
+  for (let restart = 0; restart < RESTARTS && bestScore > 0; restart++) {
+    orderedRows.forEach((row, i) => { row.units = bestOrder[i].slice(); });
+    let currentScore = countCrossings();
+    for (let it = 0; it < ITER && bestScore > 0; it++) {
+      const T = 1.6 * Math.pow(0.01, it / ITER) + 0.03;
+      const row = orderedRows[Math.floor(rnd() * orderedRows.length)];
+      const arr = row.units;
+      if (arr.length < 2) continue;
+      const a = Math.floor(rnd() * arr.length);
+      const b = Math.floor(rnd() * arr.length);
+      if (a === b) continue;
+      const tmp = arr[a]; arr[a] = arr[b]; arr[b] = tmp;
+      const sc = countCrossings();
+      const delta = sc - currentScore;
+      if (delta <= 0 || rnd() < Math.exp(-delta / T)) {
+        currentScore = sc;
+        if (sc < bestScore) {
+          bestScore = sc;
+          bestOrder = orderedRows.map(r => r.units.slice());
+        }
+      } else {
+        arr[b] = arr[a]; arr[a] = tmp;
+      }
+    }
+  }
+  orderedRows.forEach((row, i) => { row.units = bestOrder[i]; });
+  solveAll();
+
+  /* ---------- 3. Карточки, линии, бейджи ---------- */
+  const nodes = [], links = [], badges = [];
+  for (const u of units) {
+    const y = rowY(u.depth);
+    u.members.forEach((m, i) => {
+      const x = u.center - u.width / 2 + i * (NODE_W + SPOUSE_GAP);
+      nodes.push({ id: m, x, y, depth: u.depth });
+    });
+    for (const f of u.families) {
+      const present = [f.husband, f.wife].filter(id => id && u.members.includes(id));
+      if (present.length < 2) continue;
+      const i1 = u.members.indexOf(present[0]), i2 = u.members.indexOf(present[1]);
+      if (Math.abs(i1 - i2) !== 1) continue; // супруги должны стоять рядом
+      const li = Math.min(i1, i2), ri = Math.max(i1, i2);
+      const leftX = u.center - u.width / 2 + li * (NODE_W + SPOUSE_GAP) + NODE_W;
+      const rightX = u.center - u.width / 2 + ri * (NODE_W + SPOUSE_GAP);
+      const midY = y + NODE_H / 2;
+      links.push({ kind: 'spouse', points: [[leftX, midY], [rightX, midY]], members: present.slice() });
+      badges.push({ kind: 'marriage', x: (leftX + rightX) / 2, y: midY, text: f.marriage || '∞', members: present.slice() });
+    }
+  }
+
+  let famIdx = 0;
+  for (const u of units) {
+    const yP = rowY(u.depth);
+    for (const f of u.families) {
+      const kids = childrenOfFamily(f);
+      const parentsPresent = [f.husband, f.wife].filter(id => id && u.members.includes(id));
+      if (!kids.length || !parentsPresent.length) continue;
+      famIdx++;
+      const unionX = u.center + unionOffset(u, f);
+      const isCouple = parentsPresent.length === 2 &&
+        Math.abs(u.members.indexOf(parentsPresent[0]) - u.members.indexOf(parentsPresent[1])) === 1;
+      const startY = isCouple ? yP + NODE_H / 2 : yP + NODE_H;
+      /* Шина между поколениями; слегка разводим по высоте, чтобы линии разных семей не сливались */
+      const stagger = ((famIdx - 1) % 3 - 1) * 9;
+      const busY = yP + NODE_H + LEVEL_GAP / 2 + stagger;
+      const drops = kids.map(k => ({
+        x: k.unit.center + cardOffset(k.unit, k.personId),
+        y: rowY(k.unit.depth)
+      }));
+      const famMembers = [...parentsPresent, ...kids.map(k => k.personId)];
+      links.push({ kind: 'descent', points: [[unionX, startY], [unionX, busY]], members: famMembers });
+      const xs = drops.map(d => d.x);
+      const busMin = Math.min(unionX, ...xs), busMax = Math.max(unionX, ...xs);
+      if (busMax - busMin > 0.5) links.push({ kind: 'bus', points: [[busMin, busY], [busMax, busY]], members: famMembers });
+      drops.forEach(d => links.push({ kind: 'drop', points: [[d.x, busY], [d.x, d.y]], members: famMembers }));
+    }
+  }
+
+  /* Нормализация: сдвигаем всё в положительную область */
+  let minX = Infinity;
+  const accX = x => { if (x < minX) minX = x; };
+  nodes.forEach(nd => { accX(nd.x); accX(nd.x + NODE_W); });
+  links.forEach(l => l.points.forEach(([x]) => accX(x)));
+  badges.forEach(b => accX(b.x));
+  if (!isFinite(minX)) minX = 0;
+  const dx = -minX + PAD_X;
+  const dy = PAD_Y;
+  nodes.forEach(nd => { nd.x += dx; nd.y += dy; });
+  const shifted = links.map(l => ({ ...l, points: l.points.map(([x, y]) => [x + dx, y + dy]) }));
+  badges.forEach(b => { b.x += dx; b.y += dy; });
+
+  const maxX2 = Math.max(0, ...nodes.map(nd => nd.x + NODE_W));
+  const maxY2 = Math.max(0, ...nodes.map(nd => nd.y + NODE_H));
+  return { nodes, links: shifted, badges, width: maxX2 + PAD_X, height: maxY2 + PAD_Y };
+}
+
+/* ====================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ====================== */
+function plural(n, one, few, many) {
+  const n10 = n % 10, n100 = n % 100;
+  if (n10 === 1 && n100 !== 11) return one;
+  if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return few;
+  return many;
+}
+function parseDate(s) {
+  if (!s) return null;
+  const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(s.trim());
+  if (!m) return null;
+  return new Date(+m[3], +m[2] - 1, +m[1]);
+}
+function calcAge(p) {
+  const b = parseDate(p.birth);
+  if (!b) return null;
+  const end = parseDate(p.death) || new Date();
+  let age = end.getFullYear() - b.getFullYear();
+  const dm = end.getMonth() - b.getMonth();
+  if (dm < 0 || (dm === 0 && end.getDate() < b.getDate())) age--;
+  return age >= 0 ? age : null;
+}
+function ageText(p) {
+  const a = calcAge(p);
+  return a == null ? '' : `${a} ${plural(a, 'год', 'года', 'лет')}`;
+}
+function monogram(p) {
+  const a = (p.name || '?')[0] || '';
+  const b = (p.surname || '')[0] || '';
+  return (a + b || '?').toUpperCase();
+}
+function shortName(p) {
+  return `${p.surname}${p.maiden ? ` (${p.maiden})` : ''} ${givenName(p)}`.trim();
+}
+
+/* ====================== ОТРИСОВКА ====================== */
+const viewport = document.getElementById('viewport');
+const world = document.getElementById('world');
+const svgEl = document.getElementById('links');
+const labelsEl = document.getElementById('labels');
+const cardsEl = document.getElementById('cards');
+const badgesEl = document.getElementById('badges');
+const panel = document.getElementById('panel');
+const panelBody = document.getElementById('panelBody');
+const statsEl = document.getElementById('stats');
+
+let selectedId = null;
+let activeSurname = null;
+let bloodMode = true;
+let view = { x: 0, y: 0, k: 1 };
+let LAYOUT = null;
+
+/* ====================== КРОВНЫЕ РОДСТВЕННИКИ ======================
+   Кровные родственники — предки, потомки, братья/сёстры, племянники,
+   дяди/тёти, кузены и т.д., т.е. связи только «родитель — ребёнок»;
+   супруги и свойственники (родня по браку) в кровные не входят. */
+function bloodSetOf(id) {
+  const parents = new Map(), children = new Map();
+  DATA.families.forEach(f => {
+    const pars = [f.husband, f.wife].filter(x => x && personById.has(x));
+    (f.children || []).forEach(c => {
+      if (!personById.has(c)) return;
+      if (!parents.has(c)) parents.set(c, new Set());
+      pars.forEach(p => parents.get(c).add(p));
+      pars.forEach(p => {
+        if (!children.has(p)) children.set(p, new Set());
+        children.get(p).add(c);
+      });
+    });
+  });
+  const up = new Set();
+  const stUp = [id];
+  while (stUp.length) {
+    const cur = stUp.pop();
+    for (const par of parents.get(cur) || []) if (!up.has(par)) { up.add(par); stUp.push(par); }
+  }
+  const blood = new Set([id, ...up]);
+  for (const root of [id, ...up]) {
+    const st = [root];
+    while (st.length) {
+      const cur = st.pop();
+      for (const ch of children.get(cur) || []) if (!blood.has(ch)) { blood.add(ch); st.push(ch); }
+    }
+  }
+  return blood;
+}
+
+function applyBloodHighlight() {
+  const cards = document.querySelectorAll('.card');
+  const paths = document.querySelectorAll('#links path');
+  const badges = document.querySelectorAll('.badge');
+  const chips = document.querySelectorAll('.surname-chip');
+
+  cards.forEach(c => c.classList.remove('blood', 'maiden-hit', 'faded'));
+  paths.forEach(p => p.classList.remove('faded'));
+  badges.forEach(b => b.classList.remove('faded'));
+  chips.forEach(ch => {
+    const on = ch.dataset.surname === activeSurname;
+    ch.classList.toggle('active', on);
+    ch.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+
+  /* Режим 1: выбрана фамилия в шапке — подсвечиваем всех её носителей;
+     женщины, родившиеся с этой фамилией, но сменившие её, — розовой рамкой */
+  if (activeSurname) {
+    const { primary, born, hits } = surnameMatches(activeSurname);
+    cards.forEach(c => {
+      const id = c.dataset.id;
+      c.classList.toggle('blood', primary.has(id));
+      c.classList.toggle('maiden-hit', born.has(id));
+      c.classList.toggle('faded', !hits.has(id));
+    });
+    const inHits = el => (el.dataset.members || '').split(' ').some(m => hits.has(m));
+    paths.forEach(p => p.classList.toggle('faded', !inHits(p)));
+    badges.forEach(b => b.classList.toggle('faded', !inHits(b)));
+    return;
+  }
+
+  /* Режим 2: выбрана карточка человека — подсвечиваем кровных родственников */
+  const active = bloodMode && !!selectedId;
+  if (active) {
+    const blood = bloodSetOf(selectedId);
+    cards.forEach(c => {
+      const on = blood.has(c.dataset.id);
+      c.classList.toggle('blood', on);
+      c.classList.toggle('faded', !on);
+    });
+    const inBlood = el => (el.dataset.members || '').split(' ').some(m => blood.has(m));
+    paths.forEach(p => p.classList.toggle('faded', !inBlood(p)));
+    badges.forEach(b => b.classList.toggle('faded', !inBlood(b)));
+  }
+  const banner = document.getElementById('bloodBanner');
+  if (banner) banner.style.display = bloodMode ? '' : 'none';
+}
+
+/* Приблизить ветвь кровных родственников выбранного человека */
+function focusBloodRelatives(id) {
+  if (!id) return;
+  const blood = bloodSetOf(id);
+  const sel = LAYOUT.nodes.filter(n => blood.has(n.id));
+  if (!sel.length) return;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  sel.forEach(n => {
+    minX = Math.min(minX, n.x); minY = Math.min(minY, n.y);
+    maxX = Math.max(maxX, n.x + NODE_W); maxY = Math.max(maxY, n.y + NODE_H);
+  });
+  const pad = 46;
+  minX -= pad; minY -= pad; maxX += pad; maxY += pad;
+  const vw = viewport.clientWidth, vh = viewport.clientHeight;
+  const panelShift = (panel.classList.contains('open') && vw > 820) ? 372 : 0;
+  const availW = Math.max(300, vw - panelShift);
+  const k = Math.min(1.05, Math.max(0.28, Math.min(availW / (maxX - minX), (vh - 20) / (maxY - minY))));
+  world.classList.add('smooth');
+  view.k = k;
+  view.x = availW / 2 - ((minX + maxX) / 2) * k;
+  view.y = vh / 2 - ((minY + maxY) / 2) * k;
+  applyView();
+  setTimeout(() => world.classList.remove('smooth'), 480);
+}
+
+/* Приблизить всех носителей выбранной фамилии */
+function focusPersonSet(ids) {
+  const sel = LAYOUT.nodes.filter(n => ids.has(n.id));
+  if (!sel.length) return;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  sel.forEach(n => {
+    minX = Math.min(minX, n.x); minY = Math.min(minY, n.y);
+    maxX = Math.max(maxX, n.x + NODE_W); maxY = Math.max(maxY, n.y + NODE_H);
+  });
+  const pad = 46;
+  minX -= pad; minY -= pad; maxX += pad; maxY += pad;
+  const vw = viewport.clientWidth, vh = viewport.clientHeight;
+  const k = Math.min(1.05, Math.max(0.28, Math.min(vw / (maxX - minX), (vh - 20) / (maxY - minY))));
+  world.classList.add('smooth');
+  view.k = k;
+  view.x = vw / 2 - ((minX + maxX) / 2) * k;
+  view.y = vh / 2 - ((minY + maxY) / 2) * k;
+  applyView();
+  setTimeout(() => world.classList.remove('smooth'), 480);
+}
+
+function renderAll() {
+  LAYOUT = computeLayout();
+  world.style.width = LAYOUT.width + 'px';
+  world.style.height = LAYOUT.height + 'px';
+  svgEl.setAttribute('width', LAYOUT.width);
+  svgEl.setAttribute('height', LAYOUT.height);
+  svgEl.setAttribute('viewBox', `0 0 ${LAYOUT.width} ${LAYOUT.height}`);
+
+  /* Линии */
+  svgEl.innerHTML = LAYOUT.links.map(l => {
+    const d = l.points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+    return `<path d="${d}" class="${l.kind}" data-members="${(l.members || []).join(' ')}"/>`;
+  }).join('');
+
+  /* Метки поколений */
+  const depths = [...new Set(LAYOUT.nodes.map(nd => nd.depth))].sort((a, b) => a - b);
+  labelsEl.innerHTML = depths.map((d, i) => {
+    const yc = PAD_Y + rowY(d) + NODE_H / 2;
+    return `<div class="gen-label" style="top:${yc}px">
+      <span class="gen-num">${ROMAN[i] || (i + 1)}</span>
+      <span class="gen-word">поколение</span>
+    </div>`;
+  }).join('');
+
+  /* Карточки */
+  cardsEl.innerHTML = LAYOUT.nodes.map(nd => {
+    const p = personById.get(nd.id);
+    const age = ageText(p);
+    const dates = p.death
+      ? `${p.birth || '?'} — ${p.death}`
+      : (p.birth || 'даты неизвестны');
+    return `<div class="card ${p.sex}${p.id === selectedId ? ' selected' : ''}" data-id="${p.id}"
+        style="left:${nd.x}px;top:${nd.y}px;width:${NODE_W}px;height:${NODE_H}px">
+      <div class="card-head">
+        <div class="monogram">${monogram(p)}</div>
+        <div class="card-title">
+          <div class="surname">${p.surname || 'неизвестно'}</div>
+          ${p.maiden ? `<div class="maiden">урожд. ${p.maiden}</div>` : ''}
+        </div>
+      </div>
+      <div class="person-name">${givenName(p)}</div>
+      <div class="dates"><span>${dates}</span>${age ? `<span class="age">${age}</span>` : ''}</div>
+    </div>`;
+  }).join('');
+
+  /* Бейджи (даты брака / символ союза) */
+  badgesEl.innerHTML = LAYOUT.badges.map(b =>
+    `<div class="badge" data-members="${(b.members || []).join(' ')}" style="left:${b.x}px;top:${b.y}px">${b.text}</div>`
+  ).join('');
+
+  /* Статистика */
+  const peopleCount = LAYOUT.nodes.length;
+  const generations = depths.length;
+  statsEl.textContent =
+    `${peopleCount} ${plural(peopleCount, 'человек', 'человека', 'человек')} · ` +
+    `${generations} ${plural(generations, 'поколение', 'поколения', 'поколений')}`;
+}
+
+/* ====================== ПАНЕЛЬ ПОДРОБНОСТЕЙ ====================== */
+function relButton(p) {
+  return `<button class="rel" data-goto="${p.id}">
+    <i class="rdot ${p.sex}"></i>${shortName(p)}
+  </button>`;
+}
+
+function renderPanel(id) {
+  const p = personById.get(id);
+  if (!p) return;
+
+  const childFam = DATA.families.find(f => (f.children || []).includes(id)) || null;
+  const spouseFams = DATA.families.filter(f => f.husband === id || f.wife === id);
+
+  const parents = childFam
+    ? [childFam.husband, childFam.wife].filter(x => x && personById.has(x)).map(x => personById.get(x))
+    : [];
+
+  const rows = [];
+  rows.push(`<div class="p-label">Рождение</div><div class="p-value">${p.birth || 'неизвестно'}${p.place ? `<br><span style="color:var(--muted);font-size:13px">${p.place}</span>` : ''}</div>`);
+  if (p.death) rows.push(`<div class="p-label">Смерть</div><div class="p-value">${p.death}</div>`);
+  const a = calcAge(p);
+  if (a != null) rows.push(`<div class="p-label">${p.death ? 'Прожил(а)' : 'Возраст'}</div><div class="p-value">${a} ${plural(a, 'год', 'года', 'лет')}</div>`);
+  rows.push(`<div class="p-label">Пол</div><div class="p-value">${p.sex === 'M' ? 'мужской' : 'женский'}</div>`);
+
+  let html = `
+    <div class="p-head ${p.sex}">
+      <div class="p-monogram">${monogram(p)}</div>
+      <div>
+        <div class="p-surname">${p.surname || 'Фамилия неизвестна'}${p.maiden ? ` <em>· урожд. ${p.maiden}</em>` : ''}</div>
+        <div class="p-name">${givenName(p)}</div>
+      </div>
+    </div>
+    <div class="p-divider"></div>
+    <div class="blood-banner" id="bloodBanner">
+      <span>Кровных родственников: <b>${bloodSetOf(id).size - 1}</b></span>
+      <button class="blood-btn" data-focus-blood="1" title="Приблизить крону кровных родственников">Показать ветвь</button>
+    </div>
+    <div class="p-grid">${rows.join('')}</div>
+  `;
+
+  if (p.bio) {
+    html += `<div class="p-block"><div class="p-block-title">Заметки</div><div class="p-note">${p.bio}</div></div>`;
+  }
+
+  html += `<div class="p-block"><div class="p-block-title">Родители</div>`;
+  html += parents.length
+    ? `<div class="chips">${parents.map(relButton).join('')}</div>`
+    : `<div class="p-empty">данные не указаны</div>`;
+  html += `</div>`;
+
+  html += `<div class="p-block"><div class="p-block-title">Семья</div>`;
+  if (!spouseFams.length) {
+    html += `<div class="p-empty">данные не указаны</div>`;
+  } else {
+    for (const f of spouseFams) {
+      const spId = f.husband === id ? f.wife : f.husband;
+      const sp = spId && personById.has(spId) ? personById.get(spId) : null;
+      const kids = (f.children || []).filter(x => personById.has(x)).map(x => personById.get(x));
+      html += `<div class="fam-item">`;
+      if (sp) html += `<div class="chips">${relButton(sp)}</div>`;
+      const det = [];
+      if (f.note) det.push(f.note);
+      if (f.marriage) det.push(`брак: ${f.marriage}`);
+      if (f.place) det.push(f.place);
+      if (det.length) html += `<div class="fam-note">${det.join(' · ')}</div>`;
+      if (kids.length) html += `<div class="chips" style="margin-top:8px">${kids.map(relButton).join('')}</div>`;
+      html += `</div>`;
+    }
+  }
+  html += `</div>`;
+
+  panelBody.innerHTML = html;
+}
+
+function renderSurnameLinks() {
+  const host = document.getElementById('brandSub');
+  if (!host) return;
+  const known = new Set(SURNAME_GROUPS.flatMap(g => g.surnames));
+  const allForms = DATA.people.flatMap(p => [p.surname, p.maiden]).filter(Boolean);
+  const extra = [...new Set(allForms.filter(s => !known.has(s)))];
+  const groups = [...SURNAME_GROUPS, ...extra.map(s => ({ label: s, surnames: [s], maidenOnly: true }))];
+  host.innerHTML = groups.map((g, i) => {
+    const m = surnameMatches(g.label);
+    const parts = [];
+    if (m.primary.size) parts.push(`всего: ${m.primary.size}`);
+    if (m.born.size) parts.push(`по рождению: ${m.born.size}`);
+    if (!parts.length) parts.push('0');
+    const cls = g.maidenOnly ? 'surname-chip maiden-name' : 'surname-chip';
+    const prefix = g.maidenOnly ? 'Фамилия по рождению' : 'Подсветить всех';
+    return `${i ? '<span class="surname-sep" aria-hidden="true">·</span>' : ''}<button type="button" class="${cls}" data-surname="${g.label}" aria-pressed="false" title="${prefix}: ${g.label} (${parts.join(', ')})">${g.label}</button>`;
+  }).join('');
+}
+
+function setSurnameFilter(label) {
+  activeSurname = activeSurname === label ? null : label;
+  selectedId = null;
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+  panel.classList.remove('open');
+  panel.setAttribute('aria-hidden', 'true');
+  applyBloodHighlight();
+  if (activeSurname) focusPersonSet(surnamePeople(activeSurname));
+}
+
+function selectPerson(id) {
+  activeSurname = null;
+  selectedId = id;
+  document.querySelectorAll('.card').forEach(c =>
+    c.classList.toggle('selected', c.dataset.id === id));
+  renderPanel(id);
+  panel.classList.add('open');
+  panel.setAttribute('aria-hidden', 'false');
+  applyBloodHighlight();
+}
+function closePanel() {
+  panel.classList.remove('open');
+  panel.setAttribute('aria-hidden', 'true');
+  selectedId = null;
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+  applyBloodHighlight();
+}
+
+panel.addEventListener('click', e => {
+  if (e.target.closest('#closePanel')) { closePanel(); return; }
+  const focusBtn = e.target.closest('[data-focus-blood]');
+  if (focusBtn) { focusBloodRelatives(selectedId); return; }
+  const btn = e.target.closest('[data-goto]');
+  if (btn) {
+    const id = btn.dataset.goto;
+    selectPerson(id);
+    centerOn(id);
+  }
+});
+
+/* ====================== МАСШТАБ И ПЕРЕМЕЩЕНИЕ ====================== */
+function applyView() {
+  world.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.k})`;
+}
+function fitView() {
+  if (!LAYOUT) return;
+  const vw = viewport.clientWidth, vh = viewport.clientHeight;
+  const k = Math.min(1.05, Math.min((vw - 36) / LAYOUT.width, (vh - 36) / LAYOUT.height));
+  view.k = Math.max(0.25, k);
+  view.x = (vw - LAYOUT.width * view.k) / 2;
+  view.y = (vh - LAYOUT.height * view.k) / 2;
+  applyView();
+}
+/* Стартовый вид: если всё древо помещается — показываем целиком,
+   иначе открываем в читаемом масштабе на фокусном человеке */
+function initialView() {
+  if (!LAYOUT) return;
+  const vw = viewport.clientWidth, vh = viewport.clientHeight;
+  const kFit = Math.min(1.05, Math.min((vw - 36) / LAYOUT.width, (vh - 36) / LAYOUT.height));
+  const nd = LAYOUT.nodes.find(n => n.id === FOCUS_PERSON);
+  if (kFit >= 0.62 || !nd) { fitView(); return; }
+  view.k = 0.7;
+  view.x = vw / 2 - (nd.x + NODE_W / 2) * view.k;
+  view.y = vh / 2 - (nd.y + NODE_H / 2) * view.k;
+  applyView();
+}
+function zoomAt(mx, my, factor) {
+  const k2 = Math.min(2.6, Math.max(0.3, view.k * factor));
+  const ratio = k2 / view.k;
+  view.x = mx - (mx - view.x) * ratio;
+  view.y = my - (my - view.y) * ratio;
+  view.k = k2;
+  applyView();
+}
+function centerOn(id) {
+  const nd = LAYOUT.nodes.find(n => n.id === id);
+  if (!nd) return;
+  const vw = viewport.clientWidth, vh = viewport.clientHeight;
+  const panelShift = (panel.classList.contains('open') && vw > 820) ? 372 : 0;
+  world.classList.add('smooth');
+  view.x = (vw - panelShift) / 2 - (nd.x + NODE_W / 2) * view.k;
+  view.y = vh / 2 - (nd.y + NODE_H / 2) * view.k;
+  applyView();
+  setTimeout(() => world.classList.remove('smooth'), 480);
+}
+
+/* Перетаскивание холста + клик по карточке */
+let drag = null;
+let moved = false;
+
+viewport.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  drag = { sx: e.clientX, sy: e.clientY, ox: view.x, oy: view.y };
+  moved = false;
+  viewport.setPointerCapture(e.pointerId);
+  viewport.classList.add('grabbing');
+});
+viewport.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  if (!moved && Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+  if (moved) {
+    view.x = drag.ox + dx;
+    view.y = drag.oy + dy;
+    applyView();
+  }
+});
+function endDrag(e) {
+  if (!drag) return;
+  const wasMoved = moved;
+  drag = null;
+  moved = false;
+  viewport.classList.remove('grabbing');
+  if (!wasMoved && e.type === 'pointerup') {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const card = el && el.closest('.card');
+    if (card) selectPerson(card.dataset.id);
+    else if (panel.classList.contains('open')) closePanel();
+    else if (activeSurname) { activeSurname = null; applyBloodHighlight(); }
+  }
+}
+viewport.addEventListener('pointerup', endDrag);
+viewport.addEventListener('pointercancel', endDrag);
+
+/* Колесо мыши — масштаб к курсору */
+viewport.addEventListener('wheel', e => {
+  e.preventDefault();
+  const rect = viewport.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  zoomAt(mx, my, Math.exp(-e.deltaY * 0.0015));
+}, { passive: false });
+
+/* Кнопки масштаба */
+document.getElementById('zoomIn').addEventListener('click', () =>
+  zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, 1.2));
+document.getElementById('zoomOut').addEventListener('click', () =>
+  zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, 1 / 1.2));
+document.getElementById('fitBtn').addEventListener('click', fitView);
+const bloodBtnEl = document.getElementById('bloodBtn');
+bloodBtnEl.addEventListener('click', () => {
+  bloodMode = !bloodMode;
+  bloodBtnEl.classList.toggle('active', bloodMode);
+  applyBloodHighlight();
+});
+
+/* Клик по фамилии в шапке — подсветка всех однофамильцев */
+const brandSubEl = document.getElementById('brandSub');
+if (brandSubEl) brandSubEl.addEventListener('click', e => {
+  const chip = e.target.closest('.surname-chip');
+  if (!chip) return;
+  setSurnameFilter(chip.dataset.surname);
+});
+
+/* Закрытие панели по Esc; Esc также снимает подсветку по фамилии */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (panel.classList.contains('open')) closePanel();
+  else if (activeSurname) { activeSurname = null; applyBloodHighlight(); }
+});
+
+/* Подсказка исчезает через некоторое время */
+setTimeout(() => {
+  const h = document.getElementById('hint');
+  if (h) h.style.opacity = '0';
+}, 9000);
+
+window.addEventListener('resize', () => fitView());
+
+/* Старт */
+renderSurnameLinks();
+renderAll();
+initialView();
+</script>
+</body>
+</html>
