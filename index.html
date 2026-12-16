@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Родословное древо · Осиевские, Соповы, Галкины, Поликановы, Скоблики, Крыжановские, Ковалёвы, Кутаковы, Фисенко, Асташевичи, Войниловичи, Войцеховичи, Зиневичи, Савенко, Байковы, Бицинэ, Большаковы, Бегуновы, Кикоть, Козловы, Красновы, Лошицкие, Телины, Редьковы, Беляк, Медведевы, Гаркуша, Регентовы, Ташлыковы, Бажины</title>
+<title>Родословное древо · Осиевские, Соповы, Галкины, Поликановы, Скоблики, Крыжановские, Ковалёвы, Кутаковы, Фисенко, Асташевичи, Войниловичи, Войцеховичи, Зиневичи, Савенко, Байковы, Бицинэ, Большаковы, Бегуновы, Кикоть, Козловы, Красновы, Лошицкие, Телины, Редьковы, Беляк, Медведевы, Гаркуша, Регентовы, Ташлыковы, Бажины, Рыгаровичи</title>
 <script src="data.js"></script>
 <style>
   :root{
@@ -308,7 +308,7 @@
     </svg>
     <div>
       <div class="brand-title">Родословное древо</div>
-      <div class="brand-sub" id="brandSub">30 фамилий · 107 человек</div>
+      <div class="brand-sub" id="brandSub">31 фамилия · 109 человек</div>
     </div>
   </div>
   <div class="topbar-right">
@@ -479,7 +479,8 @@ const SURNAME_GROUPS = [
   { label: 'Гаркуша', surnames: ['Гаркуша'], maidenOnly: true },
   { label: 'Регентовы', surnames: ['Регентов', 'Регентова'] },
   { label: 'Ташлыковы', surnames: ['Ташлыков', 'Ташлыкова'], maidenOnly: true },
-  { label: 'Бажины', surnames: ['Бажин', 'Бажина'], maidenOnly: true }
+  { label: 'Бажины', surnames: ['Бажин', 'Бажина'], maidenOnly: true },
+  { label: 'Рыгаровичи', surnames: ['Рыгарович'], maidenOnly: true }
 ];
 /* Возвращает нынешних носителей фамилии (primary) и женщин, родившихся с ней (born) */
 function surnameMatches(label) {
@@ -950,7 +951,9 @@ function parseDate(s) {
 function calcAge(p) {
   const b = parseDate(p.birth);
   if (!b) return null;
-  const end = parseDate(p.death) || new Date();
+  const deathStr = (p.death || '').trim();
+  if (deathStr && !parseDate(deathStr)) return null;
+  const end = parseDate(deathStr) || new Date();
   let age = end.getFullYear() - b.getFullYear();
   const dm = end.getMonth() - b.getMonth();
   if (dm < 0 || (dm === 0 && end.getDate() < b.getDate())) age--;
@@ -1311,7 +1314,7 @@ function renderSurnameLinks() {
   const countEl = document.getElementById('surnameMainCount');
   if (countEl) countEl.textContent = mainGroups.length ? `${mainGroups.length}` : '';
   const sub = document.getElementById('brandSub');
-  if (sub) sub.textContent = `${groups.length} фамилий · ${DATA.people.length} человек`;
+  if (sub) sub.textContent = `${groups.length} ${plural(groups.length, 'фамилия', 'фамилии', 'фамилий')} · ${DATA.people.length} ${plural(DATA.people.length, 'человек', 'человека', 'человек')}`;
   updateSurnameControls();
 }
 
