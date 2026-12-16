@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анкета родственника · Родословное древо</title>
+<style>
+  :root{
+    --bg:#f4efe4; --paper:#fffdf8; --ink:#2b2520; --muted:#8a7d6d;
+    --line:#c9b99f; --border:#e6dcc9; --gold:#b08d57; --accent:#3a8a72;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.5;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:24px 18px 80px;}
+  h1{font-family:Georgia,"Times New Roman",serif; font-size:26px; margin:0 0 4px;}
+  .sub{color:var(--muted); font-size:14px; margin-bottom:20px;}
+  .card{background:var(--paper); border:1px solid var(--border); border-radius:14px; padding:18px 18px 16px; margin-bottom:18px; box-shadow:0 1px 2px rgba(60,40,20,.06);}
+  .card h2{font-size:15px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 14px; font-weight:600;}
+  label{display:block; font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin:12px 0 4px;}
+  input[type=text], textarea, select{
+    width:100%; font:inherit; font-size:15px; color:var(--ink);
+    background:#fff; border:1px solid var(--line); border-radius:9px; padding:9px 11px; outline:none;
+  }
+  input[type=text]:focus, textarea:focus, select:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(176,141,87,.15);}
+  textarea{resize:vertical; min-height:64px;}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:0 16px;}
+  .row.three{grid-template-columns:1fr 1fr 1fr;}
+  .seg{display:flex; gap:8px; margin-top:6px;}
+  .seg label{display:inline-flex; align-items:center; gap:6px; margin:0; text-transform:none; letter-spacing:0; font-size:14px; color:var(--ink); cursor:pointer;}
+  .seg input{accent-color:var(--accent);}
+  .hint{font-size:12px; color:var(--muted); margin-top:4px;}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; border:0; border-radius:10px; cursor:pointer;
+    font:inherit; font-size:15px; font-weight:600; padding:11px 20px; transition:filter .15s, transform .1s;
+  }
+  .btn:hover{filter:brightness(.96)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--accent); color:#fff;}
+  .btn.ghost{background:#fff; color:var(--ink); border:1px solid var(--line);}
+  .btn.gold{background:var(--gold); color:#fff;}
+  .toolbar{display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;}
+  table{width:100%; border-collapse:collapse; font-size:14px;}
+  th,td{text-align:left; padding:8px 9px; border-bottom:1px solid var(--border); vertical-align:top;}
+  th{font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted);}
+  td .who{font-weight:600;}
+  td .meta{color:var(--muted); font-size:12.5px;}
+  .tag{display:inline-block; font-size:10.5px; padding:1px 7px; border-radius:999px; background:#f6eeda; color:#8a6a35; border:1px solid #e2d2ab; margin-left:6px; vertical-align:1px;}
+  .icon-btn{border:0; background:transparent; cursor:pointer; color:var(--muted); font-size:15px; padding:3px 6px; border-radius:6px;}
+  .icon-btn:hover{background:#f1e9da; color:var(--ink)}
+  .empty{color:var(--muted); font-style:italic; font-size:14px; padding:8px 0;}
+  .note{font-size:13px; color:var(--muted); margin-top:8px;}
+  .ok{background:#eef6f1; border:1px solid #cfe4d8; color:#2f6d56; border-radius:10px; padding:10px 14px; font-size:13.5px; display:none;}
+  .ok.show{display:block}
+  ol{margin:8px 0 0; padding-left:20px;}
+  ol li{margin:4px 0;}
+  @media (max-width:560px){ .row,.row.three{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Анкета родственника</h1>
+  <div class="sub">Заполните данные о себе и своей семье — затем скачайте файл и отправьте его владельцу древа.</div>
+
+  <div class="card">
+    <h2>Как заполнять</h2>
+    <ol>
+      <li>Сначала добавьте <b>себя</b> (фамилия, имя, отчество, дата рождения, место).</li>
+      <li>Потом добавьте <b>супруга/супругу</b> и укажите его/её в поле «Супруг(а)».</li>
+      <li>Добавьте <b>детей</b> и в их карточке выберите отца и мать из списка.</li>
+      <li>Добавьте <b>родителей</b> (своих отца и мать) — их можно просто перечислить отдельными строками.</li>
+      <li>В конце нажмите <b>«Скачать CSV (Excel)»</b> или <b>«Скопировать»</b> и отправьте результат.</li>
+    </ol>
+    <div class="note">Даты пишите как <b>ДД.ММ.ГГГГ</b> (например 15.03.1985). Если что-то неизвестно — просто оставьте поле пустым. Если не уверены в точности — поставьте галочку «гипотеза».</div>
+  </div>
+
+  <div class="card">
+    <h2 id="formTitle">Новый человек</h2>
+    <div class="row three">
+      <div><label>Фамилия *</label><input type="text" id="f_surname" placeholder="Иванов"></div>
+      <div><label>Имя *</label><input type="text" id="f_name" placeholder="Иван"></div>
+      <div><label>Отчество</label><input type="text" id="f_patr" placeholder="Иванович"></div>
+    </div>
+    <div class="row">
+      <div><label>Девичья фамилия (для женщин)</label><input type="text" id="f_maiden" placeholder="Петрова"></div>
+      <div>
+        <label>Пол</label>
+        <div class="seg">
+          <label><input type="radio" name="sex" value="M" checked> Мужской</label>
+          <label><input type="radio" name="sex" value="F"> Женский</label>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>Дата рождения</label><input type="text" id="f_birth" placeholder="15.03.1985"></div>
+      <div><label>Дата смерти (если умер)</label><input type="text" id="f_death" placeholder="ДД.ММ.ГГГГ"></div>
+    </div>
+    <label>Место (город/село, область, страна)</label>
+    <input type="text" id="f_place" placeholder="г. Минск, Беларусь">
+    <div class="row">
+      <div><label>Отец (выберите из добавленных)</label><select id="f_father"><option value="">— не указывать —</option></select></div>
+      <div><label>Мать (выберите из добавленных)</label><select id="f_mother"><option value="">— не указывать —</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>Супруг / Супруга (выберите из добавленных)</label><select id="f_spouse"><option value="">— не указывать —</option></select></div>
+      <div>
+        <label>Заметки</label>
+        <input type="text" id="f_bio" placeholder="кем приходится, истории, контакты">
+      </div>
+    </div>
+    <label style="margin-top:12px"><input type="checkbox" id="f_hypo" style="width:auto;margin-right:8px">Не уверен(а) в точности данных (гипотеза)</label>
+    <div class="toolbar">
+      <button class="btn primary" id="btnAdd">＋ Добавить человека</button>
+      <button class="btn ghost" id="btnCancel" style="display:none">Отмена</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Добавленные люди <span id="cnt" style="color:var(--muted);text-transform:none;letter-spacing:0"></span></h2>
+    <div id="list"></div>
+    <div class="toolbar" style="margin-top:16px">
+      <button class="btn gold" id="btnCsv">Скачать CSV (Excel)</button>
+      <button class="btn ghost" id="btnCopy">Скопировать</button>
+      <button class="btn ghost" id="btnJson">Скачать JSON (для древа)</button>
+      <button class="btn ghost" id="btnClear">Очистить всё</button>
+    </div>
+    <div class="ok" id="okMsg"></div>
+  </div>
+
+</div>
+
+<script>
+/* ===== Хранилище добавленных людей ===== */
+const LS_KEY = 'anketa_people_v1';
+let items = [];
+let editingId = null;
+
+function uid() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+function fullName(p) { return [p.surname, p.name, p.patronymic].filter(Boolean).join(' '); }
+
+function load() {
+  try { items = JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch (e) { items = []; }
+}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(items)); } catch (e) {} }
+
+/* ===== Связанные списки (отец/мать/супруг) ===== */
+function fillSelects() {
+  ['f_father', 'f_mother', 'f_spouse'].forEach(id => {
+    const sel = document.getElementById(id);
+    const keep = sel.value;
+    sel.innerHTML = '<option value="">— не указывать —</option>';
+    items.forEach(p => {
+      const o = document.createElement('option');
+      o.value = p.id;
+      o.textContent = fullName(p) + (p.maiden ? ' (урожд. ' + p.maiden + ')' : '');
+      sel.appendChild(o);
+    });
+    if (keep && items.some(p => p.id === keep)) sel.value = keep;
+  });
+}
+
+/* ===== Отрисовка списка ===== */
+function renderList() {
+  const el = document.getElementById('list');
+  document.getElementById('cnt').textContent = items.length ? '· ' + items.length : '';
+  if (!items.length) { el.innerHTML = '<div class="empty">Пока никто не добавлен. Заполните форму выше и нажмите «Добавить человека».</div>'; return; }
+  const rows = items.map(p => {
+    const links = [];
+    const f = items.find(x => x.id === p.fatherId), m = items.find(x => x.id === p.motherId), s = items.find(x => x.id === p.spouseId);
+    if (f) links.push('отец: ' + fullName(f));
+    if (m) links.push('мать: ' + fullName(m));
+    if (s) links.push('супруг(а): ' + fullName(s));
+    const dates = [p.birth || '?', p.death].filter(Boolean).join(' — ');
+    return `<tr>
+      <td><span class="who">${fullName(p)}</span>${p.maiden ? '<div class="meta">урожд. ' + p.maiden + '</div>' : ''}${p.hypothesis ? '<span class="tag">гипотеза</span>' : ''}</td>
+      <td><span class="meta">${dates}</span>${p.place ? '<div class="meta">' + p.place + '</div>' : ''}</td>
+      <td><span class="meta">${links.join('<br>') || '—'}</span></td>
+      <td style="white-space:nowrap">
+        <button class="icon-btn" data-edit="${p.id}" title="Изменить">✎</button>
+        <button class="icon-btn" data-del="${p.id}" title="Удалить">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+  el.innerHTML = `<table><thead><tr><th>Человек</th><th>Даты / место</th><th>Связи</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/* ===== Добавление / изменение ===== */
+function readForm() {
+  return {
+    id: editingId || uid(),
+    surname: document.getElementById('f_surname').value.trim(),
+    name: document.getElementById('f_name').value.trim(),
+    patronymic: document.getElementById('f_patr').value.trim(),
+    maiden: document.getElementById('f_maiden').value.trim(),
+    sex: (document.querySelector('input[name=sex]:checked') || {}).value || 'M',
+    birth: document.getElementById('f_birth').value.trim(),
+    death: document.getElementById('f_death').value.trim(),
+    place: document.getElementById('f_place').value.trim(),
+    bio: document.getElementById('f_bio').value.trim(),
+    hypothesis: document.getElementById('f_hypo').checked,
+    fatherId: document.getElementById('f_father').value || '',
+    motherId: document.getElementById('f_mother').value || '',
+    spouseId: document.getElementById('f_spouse').value || ''
+  };
+}
+function clearForm() {
+  ['f_surname','f_name','f_patr','f_maiden','f_birth','f_death','f_place','f_bio'].forEach(id => document.getElementById(id).value = '');
+  document.querySelector('input[name=sex][value=M]').checked = true;
+  document.getElementById('f_hypo').checked = false;
+  ['f_father','f_mother','f_spouse'].forEach(id => document.getElementById(id).value = '');
+  editingId = null;
+  document.getElementById('formTitle').textContent = 'Новый человек';
+  document.getElementById('btnAdd').textContent = '＋ Добавить человека';
+  document.getElementById('btnCancel').style.display = 'none';
+}
+
+document.getElementById('btnAdd').addEventListener('click', () => {
+  const p = readForm();
+  if (!p.surname || !p.name) { alert('Укажите хотя бы фамилию и имя.'); return; }
+  if (editingId) {
+    const i = items.findIndex(x => x.id === editingId);
+    if (i >= 0) items[i] = p;
+  } else {
+    items.push(p);
+  }
+  save(); clearForm(); fillSelects(); renderList();
+});
+document.getElementById('btnCancel').addEventListener('click', clearForm);
+
+document.getElementById('list').addEventListener('click', e => {
+  const del = e.target.closest('[data-del]');
+  const edit = e.target.closest('[data-edit]');
+  if (del) {
+    const id = del.dataset.del;
+    items = items.filter(x => x.id !== id);
+    items.forEach(x => { if (x.fatherId === id) x.fatherId = ''; if (x.motherId === id) x.motherId = ''; if (x.spouseId === id) x.spouseId = ''; });
+    save(); fillSelects(); renderList();
+  } else if (edit) {
+    const id = edit.dataset.edit;
+    const p = items.find(x => x.id === id);
+    if (!p) return;
+    editingId = id;
+    document.getElementById('f_surname').value = p.surname; document.getElementById('f_name').value = p.name;
+    document.getElementById('f_patr').value = p.patronymic; document.getElementById('f_maiden').value = p.maiden;
+    document.querySelector('input[name=sex][value=' + p.sex + ']').checked = true;
+    document.getElementById('f_birth').value = p.birth; document.getElementById('f_death').value = p.death;
+    document.getElementById('f_place').value = p.place; document.getElementById('f_bio').value = p.bio;
+    document.getElementById('f_hypo').checked = !!p.hypothesis;
+    fillSelects();
+    document.getElementById('f_father').value = p.fatherId; document.getElementById('f_mother').value = p.motherId; document.getElementById('f_spouse').value = p.spouseId;
+    document.getElementById('formTitle').textContent = 'Изменение: ' + fullName(p);
+    document.getElementById('btnAdd').textContent = 'Сохранить изменения';
+    document.getElementById('btnCancel').style.display = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+});
+
+/* ===== Экспорт ===== */
+function csvCell(v) {
+  v = (v == null ? '' : String(v));
+  return /[";\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+function buildCsv() {
+  const head = ['Фамилия','Имя','Отчество','Девичья фамилия','Пол','Дата рождения','Дата смерти','Место','Заметки','Гипотеза','Отец','Мать','Супруг(а)'];
+  const rows = items.map(p => [
+    p.surname, p.name, p.patronymic, p.maiden, p.sex, p.birth, p.death, p.place, p.bio,
+    p.hypothesis ? 'да' : '',
+    (items.find(x => x.id === p.fatherId) ? fullName(items.find(x => x.id === p.fatherId)) : ''),
+    (items.find(x => x.id === p.motherId) ? fullName(items.find(x => x.id === p.motherId)) : ''),
+    (items.find(x => x.id === p.spouseId) ? fullName(items.find(x => x.id === p.spouseId)) : '')
+  ].map(csvCell).join(';'));
+  return '\uFEFF' + [head.map(csvCell).join(';')].concat(rows).join('\r\n');
+}
+function buildJson() {
+  return JSON.stringify({
+    source: 'anketa.html',
+    people: items.map(p => ({
+      id: p.id, surname: p.surname, name: p.name, patronymic: p.patronymic, maiden: p.maiden,
+      sex: p.sex, birth: p.birth, death: p.death, place: p.place, bio: p.bio, hypothesis: p.hypothesis,
+      fatherId: p.fatherId, motherId: p.motherId, spouseId: p.spouseId
+    }))
+  }, null, 2);
+}
+function download(name, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+function flash(msg) {
+  const el = document.getElementById('okMsg');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+document.getElementById('btnCsv').addEventListener('click', () => {
+  if (!items.length) { alert('Сначала добавьте хотя бы одного человека.'); return; }
+  download('анкета.csv', buildCsv(), 'text/csv;charset=utf-8');
+  flash('Файл «анкета.csv» скачан. Отправьте его владельцу древа.');
+});
+document.getElementById('btnCopy').addEventListener('click', async () => {
+  if (!items.length) { alert('Сначала добавьте хотя бы одного человека.'); return; }
+  try { await navigator.clipboard.writeText(buildCsv()); flash('Данные скопированы — вставьте их в сообщение и отправьте.'); }
+  catch (e) { download('анкета.csv', buildCsv(), 'text/csv;charset=utf-8'); flash('Не удалось скопировать — файл «анкета.csv» скачан.'); }
+});
+document.getElementById('btnJson').addEventListener('click', () => {
+  if (!items.length) { alert('Сначала добавьте хотя бы одного человека.'); return; }
+  download('анкета.json', buildJson(), 'application/json;charset=utf-8');
+  flash('Файл «анкета.json» скачан — пришлите его владельцу древа для вставки.');
+});
+document.getElementById('btnClear').addEventListener('click', () => {
+  if (!items.length) return;
+  if (confirm('Удалить всех добавленных людей?')) { items = []; save(); clearForm(); fillSelects(); renderList(); }
+});
+
+/* ===== Старт ===== */
+load(); fillSelects(); renderList();
+</script>
+</body>
+</html>
