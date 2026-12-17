@@ -355,7 +355,9 @@
   .sidebar-backdrop.open{display:block}
   .workspace{position:fixed;top:0;left:var(--sidebar-w);right:0;bottom:0}
   .canvas-bar{position:absolute;top:0;left:0;right:0;height:var(--canvas-bar-h);z-index:25;display:flex;align-items:center;gap:12px;padding:0 18px;background:rgba(255,253,248,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-  .menu-toggle{display:none;align-items:center;justify-content:center;width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);border-radius:10px;background:var(--paper);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
+  .menu-toggle{display:none;align-items:center;justify-content:center;gap:6px;width:auto;height:36px;padding:0 10px;flex:0 0 auto;border:1px solid var(--border);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer}
+  .menu-toggle-icon{font-size:16px;line-height:1}
+  .menu-toggle-text{line-height:1}
   .menu-toggle:hover{background:#f3ecdf}
   .canvas-heading{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-width:0;flex:1 1 auto}
   .canvas-title{font-family:Georgia,"Times New Roman",serif;font-size:19px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -429,7 +431,7 @@
 
 <div class="workspace" id="workspace">
   <header class="canvas-bar">
-    <button type="button" class="menu-toggle" id="menuToggle" title="Меню и список фамилий" aria-label="Открыть меню и список фамилий">☰</button>
+    <button type="button" class="menu-toggle" id="menuToggle" title="Меню и список фамилий" aria-label="Открыть меню и список фамилий"><span class="menu-toggle-icon" aria-hidden="true">☰</span><span class="menu-toggle-text">Фамилии</span></button>
     <div class="canvas-heading">
       <div class="canvas-title" id="canvasTitle">Всё древо</div>
       <div class="canvas-stats" id="stats"></div>
@@ -450,7 +452,7 @@
 </div>
 
 <aside class="panel" id="panel" aria-hidden="true">
-  <button class="panel-close" id="closePanel" title="Закрыть" aria-label="Закрыть">×</button>
+  <button class="panel-close" id="closePanel" title="Закрыть подробности (подсветка останется)" aria-label="Закрыть подробности">×</button>
   <div class="panel-body" id="panelBody"></div>
 </aside>
 
@@ -472,7 +474,7 @@
     <h3>Как пользоваться древом</h3>
     <h4>Смотреть</h4>
     <ul>
-      <li>Кликните по карточке — подробности о человеке и его родственниках.</li>
+      <li>Кликните по карточке — подробности о человеке и подсветка его кровных родственников. Крестик в панели закрывает только подробности: выбранный человек и подсветка кровных остаются; снять выделение полностью — клик по пустому месту или Esc.</li>
       <li>Колесо мыши — приблизить/отдалить; перетаскивание мышью или одним пальцем — двигать древо.</li>
       <li>На телефоне: разведите или сведите два пальца (щипок) — приблизить/отдалить.</li>
       <li>Поле поиска вверху — найти по ФИО (фамилия, имя, отчество, урождённая фамилия) или по городу/региону; Enter — приблизиться к найденным.</li>
@@ -1607,11 +1609,18 @@ function selectPerson(id) {
   panel.setAttribute('aria-hidden', 'false');
   applyBloodHighlight();
 }
+/* Закрыть только панель подробностей: выбранный человек и подсветка его кровных остаются */
 function closePanel() {
   panel.classList.remove('open');
   panel.setAttribute('aria-hidden', 'true');
+  applyBloodHighlight();
+}
+/* Полностью снять выбор с карточки (и подсветку кровных) */
+function clearSelection() {
   selectedId = null;
   document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+  panel.classList.remove('open');
+  panel.setAttribute('aria-hidden', 'true');
   applyBloodHighlight();
 }
 
@@ -1802,6 +1811,7 @@ function endPointer(e) {
     if (card) selectPerson(card.dataset.id);
     else if (panel.classList.contains('open')) closePanel();
     else if (activeSurname) { activeSurname = null; applyBloodHighlight(); }
+    else if (selectedId) clearSelection();
   }
 }
 viewport.addEventListener('pointerup', endPointer);
@@ -1933,6 +1943,7 @@ document.addEventListener('keydown', e => {
   if (panel.classList.contains('open')) closePanel();
   else if (activeSearch) { clearSearchState(); applyBloodHighlight(); }
   else if (activeSurname) { activeSurname = null; applyBloodHighlight(); }
+  else if (selectedId) clearSelection();
 });
 
 /* Подсказка исчезает через некоторое время */
