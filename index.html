@@ -19,7 +19,7 @@
     --male-soft:#e3edf5;
     --female:#a8576f;
     --female-soft:#f7e6eb;
-    --header-h:68px;
+    --header-h:110px;
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
@@ -33,12 +33,35 @@
   /* ---------- Шапка ---------- */
   .topbar{
     position:fixed;inset:0 0 auto 0;height:var(--header-h);z-index:30;
-    display:flex;align-items:center;justify-content:space-between;gap:20px;
-    padding:0 24px;
+    display:flex;flex-direction:column;
     background:rgba(255,253,248,.88);
     backdrop-filter:blur(10px);
     border-bottom:1px solid var(--border);
   }
+  .topbar-row{
+    flex:1 1 auto;min-height:0;min-width:0;
+    display:flex;align-items:center;justify-content:space-between;gap:20px;
+    padding:0 24px;
+  }
+  .branch-tabs{
+    flex:0 0 auto;height:42px;display:flex;align-items:center;gap:6px;
+    padding:0 24px 6px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;
+    scrollbar-width:thin;-webkit-overflow-scrolling:touch;
+    border-top:1px solid rgba(230,220,201,.55);
+  }
+  .branch-tab{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
+    border:1px solid var(--border);background:var(--paper);border-radius:999px;
+    padding:5px 11px;font:inherit;font-size:12.5px;line-height:1.2;color:var(--ink);
+    cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s;
+  }
+  .branch-tab:hover{background:#f3ecdf;border-color:var(--gold)}
+  .branch-tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .branch-tab.active{background:#efe4cf;border-color:var(--gold);color:#6f5327;font-weight:700;box-shadow:0 0 0 1px var(--gold) inset}
+  .branch-tab.maiden-tab{border-style:dashed}
+  .branch-tab.maiden-tab.active{background:#f8e7ec;border-color:var(--female);color:#8b3f57;box-shadow:0 0 0 1px var(--female) inset}
+  .tab-n{font-size:10px;font-weight:400;color:var(--muted)}
+  .branch-tab.active .tab-n{color:inherit;opacity:.8}
   .brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
   .brand > div:last-child{min-width:0}
   .brand-icon{width:34px;height:34px;flex:0 0 auto}
@@ -87,10 +110,10 @@
   .dot.m{background:var(--male)}
   .dot.f{background:var(--female)}
   @media (max-width:1220px){.legend,.stats{display:none}}
-  @media (max-width:760px){.topbar{padding:0 16px;gap:12px}.topbar-right{gap:10px}.brand-title{font-size:19px}.brand-sub{font-size:9.5px}.surname-toggle{padding:0 10px}.surname-toggle-current{max-width:80px}}
-  @media (max-width:640px){.topbar{padding:0 14px;gap:10px}.brand-title{font-size:17px}.brand-sub{font-size:9px}}
-  @media (max-width:520px){.topbar{padding:0 10px;gap:8px}.brand-icon{display:none}.brand-title{font-size:16px}.brand-sub{display:none}.topbar-right{gap:6px}.surname-toggle{padding:0 9px;height:30px;font-size:12px}.surname-toggle-current{max-width:58px}.surname-pop{position:fixed;left:10px;right:10px;top:calc(var(--header-h) - 2px);width:auto}}
-  @media (max-width:430px){.topbar{padding:0 8px;gap:6px}.topbar-right{gap:4px}.brand-title{font-size:15px}.surname-toggle{padding:0 8px}.surname-toggle-current{max-width:46px}}
+  @media (max-width:760px){.topbar-row{padding:0 16px;gap:12px}.branch-tabs{padding:0 16px 5px}.topbar-right{gap:10px}.brand-title{font-size:19px}.brand-sub{font-size:9.5px}.surname-toggle{padding:0 10px}.surname-toggle-current{max-width:80px}}
+  @media (max-width:640px){.topbar-row{padding:0 14px;gap:10px}.branch-tabs{padding:0 14px 5px}.brand-title{font-size:17px}.brand-sub{font-size:9px}}
+  @media (max-width:520px){:root{--header-h:106px}.topbar-row{padding:0 10px;gap:8px}.branch-tabs{height:38px;padding:0 10px 4px}.brand-icon{display:none}.brand-title{font-size:16px}.brand-sub{display:none}.topbar-right{gap:6px}.surname-toggle{padding:0 9px;height:30px;font-size:12px}.surname-toggle-current{max-width:58px}.surname-pop{position:fixed;left:10px;right:10px;top:calc(var(--header-h) - 2px);width:auto}}
+  @media (max-width:430px){.topbar-row{padding:0 8px;gap:6px}.branch-tabs{padding:0 8px 4px}.topbar-right{gap:4px}.brand-title{font-size:15px}.surname-toggle{padding:0 8px}.surname-toggle-current{max-width:46px}}
 
   /* ---------- Холст ---------- */
   #viewport{
@@ -292,68 +315,139 @@
     .hint{display:none}
     .toolbar{bottom:12px;left:12px}
   }
+/* ---------- Боковое меню и выбор ветки ---------- */
+  :root{--sidebar-w:276px;--canvas-bar-h:58px}
+  .sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar-w);z-index:40;display:flex;flex-direction:column;background:var(--paper);border-right:1px solid var(--border);box-shadow:6px 0 24px -18px rgba(60,40,20,.35)}
+  .sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 14px 12px;border-bottom:1px solid var(--border)}
+  .sidebar-head .brand{gap:10px;flex:1 1 auto}
+  .sidebar-close{display:none;width:30px;height:30px;border:1px solid var(--border);border-radius:50%;background:var(--paper);color:var(--muted);font-size:18px;line-height:1;cursor:pointer;flex:0 0 auto}
+  .sidebar-close:hover{background:#f3ecdf;color:var(--ink)}
+  .side-menu{padding:12px 12px 6px;display:flex;flex-direction:column;gap:9px;flex:0 0 auto}
+  .side-all{display:flex;align-items:center;gap:9px;width:100%;border:1px solid var(--border);border-radius:11px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:9px 11px;cursor:pointer;text-align:left;transition:background .15s,border-color .15s,color .15s}
+  .side-all:hover{background:#f7efe0;border-color:var(--gold)}
+  .side-all.active{background:#efe4cf;border-color:var(--gold);color:#6f5327;box-shadow:0 0 0 1px var(--gold) inset}
+  .side-all-icon{font-size:16px;line-height:1;opacity:.75}
+  .side-all-text{flex:1 1 auto}
+  .side-all .tab-n{font-size:11px;font-weight:400;color:var(--muted);background:#f1ece2;border-radius:999px;padding:1px 7px}
+  .side-all.active .tab-n{color:inherit;background:rgba(176,141,87,.18)}
+  .side-menu .search-box{width:100%;border-radius:10px;padding:4px 6px 4px 11px;background:#fff}
+  .side-menu .search-box input{width:100%;min-width:0;font-size:13.5px}
+  .side-section-title{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:8px 16px 6px;flex:0 0 auto}
+  .side-mode{display:flex;gap:3px;margin:0 12px 6px;padding:3px;border-radius:10px;background:#f1e9da;flex:0 0 auto}
+  .side-mode-btn{flex:1 1 0;border:0;border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:500;padding:6px 8px;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+  .side-mode-btn:hover{color:var(--ink)}
+  .side-mode-btn.active{background:#fff;color:#6f5327;font-weight:700;box-shadow:0 1px 2px rgba(60,40,20,.14)}
+  .side-lists{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 10px 16px}
+  .side-list-title{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:10px 6px 5px}
+  .side-surnames{display:flex;flex-direction:column;gap:2px}
+  .side-surnames .surname-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--ink);font:inherit;font-size:13.5px;font-weight:400;line-height:1.25;padding:7px 9px;margin:0;text-align:left;cursor:pointer;box-shadow:none;transition:background .15s,border-color .15s,color .15s}
+  .side-surnames .surname-chip:hover{background:#f7efe0;border-color:transparent;color:var(--ink)}
+  .side-surnames .surname-chip:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+  .side-surnames .surname-chip.active{background:#efe4cf;border-color:var(--gold);color:#6f5327;font-weight:700;box-shadow:0 0 0 1px var(--gold) inset}
+  .side-surnames .surname-chip.maiden-name{border-style:dashed;border-color:transparent}
+  .side-surnames .surname-chip.maiden-name:hover{background:#f9eef1;color:#8b3f57}
+  .side-surnames .surname-chip.maiden-name.active{background:#f8e7ec;border-color:var(--female);color:#8b3f57;box-shadow:0 0 0 1px var(--female) inset}
+  .surname-row-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .side-surnames .surname-n{flex:0 0 auto;font-size:11px;font-weight:400;color:var(--muted);background:#f3eee4;border-radius:999px;padding:1px 7px}
+  .side-surnames .surname-chip.active .surname-n{color:inherit;background:rgba(176,141,87,.18);opacity:.95}
+  .side-surnames .surname-chip.maiden-name.active .surname-n{background:rgba(168,87,111,.16)}
+  .sidebar-backdrop{display:none;position:fixed;inset:0;z-index:45;background:rgba(42,32,16,.42)}
+  .sidebar-backdrop.open{display:block}
+  .workspace{position:fixed;top:0;left:var(--sidebar-w);right:0;bottom:0}
+  .canvas-bar{position:absolute;top:0;left:0;right:0;height:var(--canvas-bar-h);z-index:25;display:flex;align-items:center;gap:12px;padding:0 18px;background:rgba(255,253,248,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .menu-toggle{display:none;align-items:center;justify-content:center;width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);border-radius:10px;background:var(--paper);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
+  .menu-toggle:hover{background:#f3ecdf}
+  .canvas-heading{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-width:0;flex:1 1 auto}
+  .canvas-title{font-family:Georgia,"Times New Roman",serif;font-size:19px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .canvas-stats{font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .canvas-bar .legend{display:flex;flex:0 0 auto}
+  #viewport{position:absolute;inset:var(--canvas-bar-h) 0 0 0}
+  .toolbar{left:calc(var(--sidebar-w) + 18px);max-width:calc(100vw - var(--sidebar-w) - 36px)}
+  .hint{left:calc(var(--sidebar-w) + (100vw - var(--sidebar-w)) / 2)}
+  @media (max-width:900px){
+    .sidebar{transform:translateX(-105%);transition:transform .25s cubic-bezier(.22,.8,.3,1);z-index:50;width:min(304px,88vw);box-shadow:0 0 60px rgba(42,32,16,.35)}
+    .sidebar.open{transform:none}
+    .sidebar-close{display:flex;align-items:center;justify-content:center}
+    .workspace{left:0}
+    .menu-toggle{display:inline-flex}
+    .canvas-bar{padding:0 12px;gap:9px}
+    .canvas-bar .legend{display:none}
+    .toolbar{left:12px;max-width:calc(100vw - 24px);bottom:12px}
+    .hint{left:50%}
+  }
+  @media (max-width:520px){
+    .canvas-title{font-size:16px}
+    .canvas-stats{font-size:11px}
+  }
 </style>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="brand">
-    <svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M16 29V11M16 17l-6-5M16 14l6-5M16 22l-7-5M16 20l7-5" fill="none" stroke="#a68d68" stroke-width="1.8" stroke-linecap="round"/>
-      <circle cx="16" cy="6" r="3.6" fill="#a8576f"/>
-      <circle cx="9" cy="9.5" r="3" fill="#3e6b8c"/>
-      <circle cx="23" cy="7" r="3" fill="#3e6b8c"/>
-      <circle cx="8" cy="15.5" r="2.5" fill="#a8576f"/>
-      <circle cx="24" cy="13.5" r="2.5" fill="#a8576f"/>
-    </svg>
-    <div>
-      <div class="brand-title">Родословное древо</div>
-      <div class="brand-sub" id="brandSub">31 фамилия · 109 человек</div>
-    </div>
-  </div>
-  <div class="topbar-right">
-    <div class="surname-picker" id="surnamePicker">
-      <button type="button" class="surname-toggle" id="surnameToggle" aria-haspopup="true" aria-expanded="false" title="Подсветить всех с выбранной фамилией">
-        <span class="surname-toggle-label">Фамилии</span>
-        <span class="surname-toggle-current" id="surnameCurrent"></span>
-        <span class="surname-caret" aria-hidden="true">▾</span>
-      </button>
-      <div class="surname-pop" id="surnamePop" hidden>
-        <div class="surname-pop-head">
-          <span>Подсветить всех с фамилией</span>
-          <button type="button" class="surname-pop-close" id="surnamePopClose" aria-label="Закрыть список фамилий" title="Закрыть">×</button>
-        </div>
-        <div class="surname-pop-section">
-          <div class="surname-pop-title"><span>Фамилии в древе</span><span id="surnameMainCount"></span></div>
-          <div class="surname-list" id="surnameListMain"></div>
-        </div>
-        <div class="surname-pop-section">
-          <div class="surname-pop-title"><span>Урождённые (по рождению)</span></div>
-          <div class="surname-list" id="surnameListMaiden"></div>
-        </div>
+<aside class="sidebar" id="sidebar" aria-label="Меню и выбор ветки">
+  <div class="sidebar-head">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 29V11M16 17l-6-5M16 14l6-5M16 22l-7-5M16 20l7-5" fill="none" stroke="#a68d68" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="16" cy="6" r="3.6" fill="#a8576f"/>
+        <circle cx="9" cy="9.5" r="3" fill="#3e6b8c"/>
+        <circle cx="23" cy="7" r="3" fill="#3e6b8c"/>
+        <circle cx="8" cy="15.5" r="2.5" fill="#a8576f"/>
+        <circle cx="24" cy="13.5" r="2.5" fill="#a8576f"/>
+      </svg>
+      <div>
+        <div class="brand-title">Родословное древо</div>
+        <div class="brand-sub" id="brandSub">33 фамилии · 119 человек</div>
       </div>
     </div>
+    <button type="button" class="sidebar-close" id="sidebarClose" title="Закрыть меню" aria-label="Закрыть меню">×</button>
+  </div>
+  <div class="side-menu">
+    <button type="button" class="side-all" id="allTreeBtn" title="Показать всё древо">
+      <span class="side-all-icon" aria-hidden="true">⌂</span>
+      <span class="side-all-text">Всё древо</span>
+      <span class="tab-n" id="allTreeCount">119</span>
+    </button>
     <div class="search-box">
       <input id="searchInput" type="text" placeholder="ФИО или город / регион…" aria-label="Поиск по ФИО или городу/региону" title="Поиск по ФИО (фамилия, имя, отчество, девичья фамилия) или по городу/региону" autocomplete="off" />
       <span class="search-count" id="searchCount"></span>
       <button class="clear" id="clearSearch" title="Очистить" aria-label="Очистить поиск" style="display:none">×</button>
     </div>
+  </div>
+  <div class="side-section-title"><span>Фамилии для просмотра</span></div>
+  <div class="side-mode" role="group" aria-label="Режим выбора фамилии">
+    <button type="button" class="side-mode-btn active" data-sname-mode="branch" title="Показать только эту ветку (скрыть остальные)">Ветка</button>
+    <button type="button" class="side-mode-btn" data-sname-mode="highlight" title="Подсветить всех носителей фамилии в общем древе">Подсветка</button>
+  </div>
+  <div class="side-lists" id="sideLists">
+    <div class="side-list-title"><span>Фамилии в древе</span><span id="surnameMainCount"></span></div>
+    <div class="side-surnames" id="surnameListMain"></div>
+    <div class="side-list-title"><span>Урождённые (по рождению)</span></div>
+    <div class="side-surnames" id="surnameListMaiden"></div>
+  </div>
+</aside>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="workspace" id="workspace">
+  <header class="canvas-bar">
+    <button type="button" class="menu-toggle" id="menuToggle" title="Меню и список фамилий" aria-label="Открыть меню и список фамилий">☰</button>
+    <div class="canvas-heading">
+      <div class="canvas-title" id="canvasTitle">Всё древо</div>
+      <div class="canvas-stats" id="stats"></div>
+    </div>
     <div class="legend">
       <span><i class="dot m"></i>мужская линия</span>
       <span><i class="dot f"></i>женская линия</span>
     </div>
-    <div class="stats" id="stats"></div>
-  </div>
-</header>
-
-<main id="viewport">
-  <div id="world">
-    <svg id="links" xmlns="http://www.w3.org/2000/svg"></svg>
-    <div id="labels"></div>
-    <div id="cards"></div>
-    <div id="badges"></div>
-  </div>
-</main>
+  </header>
+  <main id="viewport">
+    <div id="world">
+      <svg id="links" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="labels"></div>
+      <div id="cards"></div>
+      <div id="badges"></div>
+    </div>
+  </main>
+</div>
 
 <aside class="panel" id="panel" aria-hidden="true">
   <button class="panel-close" id="closePanel" title="Закрыть" aria-label="Закрыть">×</button>
@@ -365,12 +459,12 @@
   <button id="zoomIn" title="Увеличить">+</button>
   <button id="bloodBtn" class="active" title="Подсвечивать кровных родственников при выборе карточки">Кровные</button>
   <button id="hypoBtn" class="active" title="Показывать гипотетических дальних родственников">Гипотезы</button>
-  <button id="fitBtn" class="fit" title="Поместить древо в окно">Всё древо</button>
+  <button id="fitBtn" class="fit" title="Поместить видимое древо в окно">Уместить</button>
   <button id="anketaBtn" title="Открыть анкету: добавить или уточнить себя и родственников">Анкета</button>
   <button id="helpBtn" title="Справка — как пользоваться древом">Помощь</button>
 </div>
 
-<div class="hint" id="hint">Клик по карточке — подробности и кровные · поиск — ФИО или город · кнопка «Фамилии» — все однофамильцы (розовая рамка — урождённые) · колесо — масштаб</div>
+<div class="hint" id="hint">Клик по карточке — подробности и кровные · поиск — ФИО или город · меню слева — ветки по фамилиям · колесо — масштаб</div>
 
 <div class="help-overlay" id="helpOverlay">
   <div class="help-box">
@@ -382,7 +476,9 @@
       <li>Колесо мыши — приблизить/отдалить; перетаскивание мышью или одним пальцем — двигать древо.</li>
       <li>На телефоне: разведите или сведите два пальца (щипок) — приблизить/отдалить.</li>
       <li>Поле поиска вверху — найти по ФИО (фамилия, имя, отчество, урождённая фамилия) или по городу/региону; Enter — приблизиться к найденным.</li>
-      <li>Кнопка «Фамилии» вверху — выбрать фамилию и подсветить всех её носителей (урождённые — розовой рамкой).</li>
+      <li>Боковое меню слева — «Всё древо» и список фамилий для просмотра. В режиме «Ветка» на холсте остаются только носители фамилии, их потомки и супруги, остальных там нет; число справа — размер ветки.</li>
+      <li>Режим «Подсветка» в боковом меню — показать всё древо и подсветить носителей выбранной фамилии (урождённые — розовой рамкой).</li>
+      <li>Кнопка «Уместить» внизу — поместить видимое древо в окно.</li>
       <li>Кнопки «Кровные» и «Гипотезы» — включить/выключить подсветку.</li>
     </ul>
     <h4>Добавить или уточнить себя / родственника</h4>
@@ -445,6 +541,7 @@ function rebuildDataMaps() {
   personById = new Map(DATA.people.map(p => [p.id, p]));
   familyById = new Map(DATA.families.map(f => [f.id, f]));
   HYPO_IDS = new Set(DATA.people.filter(p => p.hypothesis).map(p => p.id));
+  if (activeBranch) branchIds = computeBranchIds(activeBranch);
 }
 
 /* Фамильные группы для шапки и подсветки: мужская и женская формы — одна фамилия */
@@ -478,9 +575,9 @@ const SURNAME_GROUPS = [
   { label: 'Медведевы', surnames: ['Медведев', 'Медведева'], maidenOnly: true },
   { label: 'Гаркуша', surnames: ['Гаркуша'], maidenOnly: true },
   { label: 'Регентовы', surnames: ['Регентов', 'Регентова'] },
+  { label: 'Ригоровичи', surnames: ['Ригорович'] },
   { label: 'Ташлыковы', surnames: ['Ташлыков', 'Ташлыкова'], maidenOnly: true },
   { label: 'Бажины', surnames: ['Бажин', 'Бажина'], maidenOnly: true },
-  { label: 'Рыгаровичи', surnames: ['Рыгарович'], maidenOnly: true }
 ];
 /* Возвращает нынешних носителей фамилии (primary) и женщин, родившихся с ней (born) */
 function surnameMatches(label) {
@@ -495,6 +592,82 @@ function surnameMatches(label) {
 }
 function surnamePeople(label) { return surnameMatches(label).hits; }
 
+/* ---------- Ветка (вкладка по фамилии): на холсте только выбранная ветка ---------- */
+let activeBranch = null;   // название фамильной группы или null — всё древо
+let branchIds = null;      // Set id людей в выбранной ветке
+let surnameMode = 'branch'; // 'branch' — показывать только ветку, 'highlight' — подсвечивать в общем древе
+
+/* Ветка фамилии = все носители этой фамилии (включая урождённых),
+   все их потомки и супруги этих людей. Остальные ветви на холст не попадают. */
+function computeBranchIds(label) {
+  if (!label) return null;
+  const g = SURNAME_GROUPS.find(x => x.label === label);
+  const forms = new Set(g ? g.surnames : [label]);
+  const parentMap = new Map(), childMap = new Map(), spouseMap = new Map();
+  DATA.families.forEach(f => {
+    const pars = [f.husband, f.wife].filter(Boolean);
+    (f.children || []).forEach(c => {
+      if (!parentMap.has(c)) parentMap.set(c, []);
+      pars.forEach(par => {
+        if (!parentMap.get(c).includes(par)) parentMap.get(c).push(par);
+        if (!childMap.has(par)) childMap.set(par, []);
+        childMap.get(par).push(c);
+      });
+    });
+    if (f.husband && f.wife) {
+      if (!spouseMap.has(f.husband)) spouseMap.set(f.husband, []);
+      spouseMap.get(f.husband).push(f.wife);
+      if (!spouseMap.has(f.wife)) spouseMap.set(f.wife, []);
+      spouseMap.get(f.wife).push(f.husband);
+    }
+  });
+  /* Фамилия по рождению: у женщин — девичья, если она известна, иначе текущая */
+  const birthSurname = p => (p.sex === 'F' && p.maiden ? p.maiden : (p.surname || ''));
+  const bornInSurname = new Set(DATA.people.filter(p => forms.has(birthSurname(p))).map(p => p.id));
+  const carrierMemo = new Map();
+  const isBloodCarrier = id => {
+    if (carrierMemo.has(id)) return carrierMemo.get(id);
+    carrierMemo.set(id, false); // защита от циклов
+    const p = personById.get(id);
+    if (!p || !bornInSurname.has(id)) return false;
+    const pars = (parentMap.get(id) || []).filter(x => personById.has(x));
+    let ok;
+    if (pars.length < 2) {
+      /* предки неизвестны или известен только один родитель — считаем носителем фамилии по рождению */
+      ok = true;
+    } else {
+      /* оба родителя известны: фамилия по крови, только если хотя бы один родитель сам родился с ней */
+      ok = pars.some(par => bornInSurname.has(par) && isBloodCarrier(par));
+    }
+    carrierMemo.set(id, ok);
+    return ok;
+  };
+  /* Кровные носители фамилии: фамилия при рождении и кровная связь с носителем,
+     а не фамилия отчима/приёмного родителя (например, Янина Галкина — не кровная Зиневич). */
+  let carriers = [...bornInSurname].filter(isBloodCarrier);
+  if (!carriers.length) {
+    /* никого не родилось с этой фамилией (например, фамилия только по мужу) — берём носителей текущей фамилии */
+    carriers = DATA.people.filter(p => forms.has(p.surname || '')).map(p => p.id);
+  }
+  if (!carriers.length) return new Set();
+  const ids = new Set();
+  const queue = [];
+  carriers.forEach(id => { if (personById.has(id) && !ids.has(id)) { ids.add(id); queue.push(id); } });
+  /* потомки носителей фамилии (включая детей дочерей, уже с другими фамилиями) */
+  while (queue.length) {
+    const cur = queue.shift();
+    (childMap.get(cur) || []).forEach(ch => {
+      if (!ids.has(ch) && personById.has(ch)) { ids.add(ch); queue.push(ch); }
+    });
+  }
+  /* супруги всех, кто вошёл в ветку (их предки и другие ветви не добавляются) */
+  [...ids].forEach(id => (spouseMap.get(id) || []).forEach(sp => { if (personById.has(sp)) ids.add(sp); }));
+  return ids;
+}
+function getLayoutPeople() {
+  return activeBranch && branchIds ? DATA.people.filter(p => branchIds.has(p.id)) : DATA.people;
+}
+
 function rowY(depth) { return depth * (NODE_H + LEVEL_GAP); }
 function givenName(p) { return [p.name, p.patronymic].filter(Boolean).join(' '); }
 function shiftLink(l, dx) {
@@ -503,9 +676,18 @@ function shiftLink(l, dx) {
 
 /* ---------- 1. Граф: поколения и «ячейки» (пары, супружеские группы, одиночки) ---------- */
 function buildUnits() {
+  const people = getLayoutPeople();
+  const peopleSet = new Set(people.map(p => p.id));
+  const families = DATA.families.map(f => Object.assign({}, f, {
+    husband: f.husband && peopleSet.has(f.husband) ? f.husband : '',
+    wife: f.wife && peopleSet.has(f.wife) ? f.wife : '',
+    children: (f.children || []).filter(c => peopleSet.has(c))
+  })).filter(f => f.husband || f.wife);
+  const pb = new Map(people.map(p => [p.id, p]));
+  const fb = new Map(families.map(f => [f.id, f]));
   const parentFam = new Map();   // человек -> семья, где он ребёнок
-  DATA.families.forEach(f => {
-    (f.children || []).forEach(c => { if (personById.has(c) && !parentFam.has(c)) parentFam.set(c, f); });
+  families.forEach(f => {
+    (f.children || []).forEach(c => { if (pb.has(c) && !parentFam.has(c)) parentFam.set(c, f); });
   });
 
   /* Поколения (строки) выравниваются относительно фокусного человека:
@@ -515,17 +697,17 @@ function buildUnits() {
   {
     const adj = new Map();
     const addEdge = (a, b, delta) => { // строка(b) = строка(a) + delta
-      if (!personById.has(a) || !personById.has(b)) return;
+      if (!pb.has(a) || !pb.has(b)) return;
       if (!adj.has(a)) adj.set(a, []);
       if (!adj.has(b)) adj.set(b, []);
       adj.get(a).push([b, delta]);
       adj.get(b).push([a, -delta]);
     };
-    for (const f of DATA.families) {
-      const pars = [f.husband, f.wife].filter(id => id && personById.has(id));
+    for (const f of families) {
+      const pars = [f.husband, f.wife].filter(id => id && pb.has(id));
       if (pars.length === 2) addEdge(pars[0], pars[1], 0);
       for (const c of (f.children || [])) {
-        if (!personById.has(c)) continue;
+        if (!pb.has(c)) continue;
         for (const par of pars) addEdge(par, c, 1);
       }
     }
@@ -542,19 +724,19 @@ function buildUnits() {
         }
       }
     };
-    const focus = personById.has(FOCUS_PERSON) ? FOCUS_PERSON : (DATA.people[0] && DATA.people[0].id);
+    const focus = pb.has(FOCUS_PERSON) ? FOCUS_PERSON : (people[0] && people[0].id);
     if (focus) bfs(focus, 0);
-    for (const p of DATA.people) if (!depth.has(p.id)) bfs(p.id, 0);
+    for (const p of people) if (!depth.has(p.id)) bfs(p.id, 0);
     /* Нормализуем: самая верхняя строка = 0 */
     const minDepth = Math.min(0, ...depth.values());
-    for (const p of DATA.people) depth.set(p.id, depth.get(p.id) - minDepth);
+    for (const p of people) depth.set(p.id, depth.get(p.id) - minDepth);
   }
 
   /* Супружеские связи: компоненты связности становятся «ячейками» */
   const spouseAdj = new Map();          // человек -> Set супругов
   const inSpouseComponent = new Set();  // все, кто указан супругом/родителем в семье
-  for (const f of DATA.families) {
-    const members = [f.husband, f.wife].filter(id => id && personById.has(id));
+  for (const f of families) {
+    const members = [f.husband, f.wife].filter(id => id && pb.has(id));
     if (!members.length) continue;
     members.forEach(id => inSpouseComponent.add(id));
     if (members.length === 2) {
@@ -597,10 +779,10 @@ function buildUnits() {
     }
     if (comp.length === 2) {
       const [a, b] = comp;
-      const first = personById.get(a).sex === 'M' ? a : b;
+      const first = pb.get(a).sex === 'M' ? a : b;
       const second = first === a ? b : a;
-      const fams = DATA.families.filter(f => {
-        const mem = [f.husband, f.wife].filter(id => id && personById.has(id));
+      const fams = families.filter(f => {
+        const mem = [f.husband, f.wife].filter(id => id && pb.has(id));
         return mem.length === 2 && comp.every(x => mem.includes(x));
       });
       addUnit([first, second], fams);
@@ -613,8 +795,8 @@ function buildUnits() {
       spouses.forEach((s, i) => { (i % 2 === 0 ? left : right).push(s); });
       left.reverse();
       const members = [...left, center, ...right];
-      const fams = DATA.families.filter(f => {
-        const mem = [f.husband, f.wife].filter(id => id && personById.has(id));
+      const fams = families.filter(f => {
+        const mem = [f.husband, f.wife].filter(id => id && pb.has(id));
         return mem.includes(center);
       });
       addUnit(members, fams);
@@ -622,9 +804,9 @@ function buildUnits() {
   }
 
   /* Семьи, где указан только один супруг/родитель */
-  for (const f of DATA.families) {
+  for (const f of families) {
     if (unitOfFamily.has(f.id)) continue;
-    const members = [f.husband, f.wife].filter(id => id && personById.has(id));
+    const members = [f.husband, f.wife].filter(id => id && pb.has(id));
     if (!members.length) continue;
     const id = members[0];
     const existing = units.find(u => u.members.includes(id));
@@ -635,7 +817,7 @@ function buildUnits() {
   /* Люди вне браков и союзов */
   const inUnit = new Set();
   units.forEach(u => u.members.forEach(id => inUnit.add(id)));
-  for (const p of DATA.people) {
+  for (const p of people) {
     if (!inUnit.has(p.id)) {
       units.push({ id: 'p:' + p.id, members: [p.id], families: [], depth: depth.get(p.id) });
     }
@@ -682,7 +864,7 @@ function buildUnits() {
   }
 
   /* Порядок в строках: обход от корневой семьи (предки мужа, предки жены, дети) */
-  const rootFam = familyById.get(ROOT_FAMILY) || DATA.families.find(f => (f.children || []).length);
+  const rootFam = fb.get(ROOT_FAMILY) || families.find(f => (f.children || []).length);
   const rootUnit = (rootFam && unitOfFamily.get(rootFam.id)) || units[0];
   const seq = new Map();
   let counter = 0;
@@ -1038,6 +1220,7 @@ function searchHits() {
   if (!q) return hits;
   const tokens = q.split(' ').filter(Boolean);
   DATA.people.forEach(p => {
+    if (activeBranch && branchIds && !branchIds.has(p.id)) return;
     if (!showHypo && p.hypothesis) return;
     const hay = normalizeSearchText([p.surname, p.name, p.patronymic, p.maiden, p.place].filter(Boolean).join(' '));
     if (tokens.every(t => hay.includes(t))) hits.add(p.id);
@@ -1055,11 +1238,12 @@ function applyBloodHighlight() {
   paths.forEach(p => p.classList.remove('faded'));
   badges.forEach(b => b.classList.remove('faded'));
   chips.forEach(ch => {
-    const on = ch.dataset.surname === activeSurname;
+    const activeName = surnameMode === 'highlight' ? activeSurname : activeBranch;
+    const on = ch.dataset.surname === activeName;
     ch.classList.toggle('active', on);
     ch.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
-  updateSurnameControls();
+  updateSidebarState();
 
   /* Режим 0: поиск по ФИО или городу/региону */
   if (activeSearch) {
@@ -1207,9 +1391,12 @@ function renderAll() {
   /* Статистика */
   const peopleCount = LAYOUT.nodes.length;
   const generations = depths.length;
+  const titleEl = document.getElementById('canvasTitle');
+  if (titleEl) titleEl.textContent = activeBranch ? `Ветка «${activeBranch}»` : 'Всё древо';
   statsEl.textContent =
     `${peopleCount} ${plural(peopleCount, 'человек', 'человека', 'человек')} · ` +
     `${generations} ${plural(generations, 'поколение', 'поколения', 'поколений')}`;
+  updateSidebarState();
 }
 
 /* ====================== ПАНЕЛЬ ПОДРОБНОСТЕЙ ====================== */
@@ -1223,11 +1410,12 @@ function renderPanel(id) {
   const p = personById.get(id);
   if (!p) return;
 
+  const inBranch = x => !activeBranch || !branchIds || branchIds.has(x);
   const childFam = DATA.families.find(f => (f.children || []).includes(id)) || null;
   const spouseFams = DATA.families.filter(f => f.husband === id || f.wife === id);
 
   const parents = childFam
-    ? [childFam.husband, childFam.wife].filter(x => x && personById.has(x)).map(x => personById.get(x))
+    ? [childFam.husband, childFam.wife].filter(x => x && personById.has(x) && inBranch(x)).map(x => personById.get(x))
     : [];
 
   const rows = [];
@@ -1248,7 +1436,7 @@ function renderPanel(id) {
     <div class="p-divider"></div>
     ${p.hypothesis ? `<div class="hypo-banner">⚠ Гипотеза — родство не подтверждено документально</div>` : ''}
     <div class="blood-banner" id="bloodBanner">
-      <span>Кровных родственников: <b>${bloodSetOf(id).size - 1}</b></span>
+      <span>Кровных родственников: <b>${[...bloodSetOf(id)].filter(x => x !== id && inBranch(x)).length}</b></span>
       <button class="blood-btn" data-focus-blood="1" title="Приблизить крону кровных родственников">Показать ветвь</button>
     </div>
     <div class="p-grid">${rows.join('')}</div>
@@ -1265,24 +1453,24 @@ function renderPanel(id) {
   html += `</div>`;
 
   html += `<div class="p-block"><div class="p-block-title">Семья</div>`;
-  if (!spouseFams.length) {
-    html += `<div class="p-empty">данные не указаны</div>`;
-  } else {
-    for (const f of spouseFams) {
-      const spId = f.husband === id ? f.wife : f.husband;
-      const sp = spId && personById.has(spId) ? personById.get(spId) : null;
-      const kids = (f.children || []).filter(x => personById.has(x)).map(x => personById.get(x));
-      html += `<div class="fam-item">`;
-      if (sp) html += `<div class="chips">${relButton(sp)}</div>`;
-      const det = [];
-      if (f.note) det.push(f.note);
-      if (f.marriage) det.push(`брак: ${f.marriage}`);
-      if (f.place) det.push(f.place);
-      if (det.length) html += `<div class="fam-note">${det.join(' · ')}</div>`;
-      if (kids.length) html += `<div class="chips" style="margin-top:8px">${kids.map(relButton).join('')}</div>`;
-      html += `</div>`;
-    }
+  let famShown = 0;
+  for (const f of spouseFams) {
+    const spId = f.husband === id ? f.wife : f.husband;
+    const sp = spId && personById.has(spId) && inBranch(spId) ? personById.get(spId) : null;
+    const kids = (f.children || []).filter(x => personById.has(x) && inBranch(x)).map(x => personById.get(x));
+    if (!sp && !kids.length) continue;
+    famShown++;
+    html += `<div class="fam-item">`;
+    if (sp) html += `<div class="chips">${relButton(sp)}</div>`;
+    const det = [];
+    if (f.note) det.push(f.note);
+    if (f.marriage) det.push(`брак: ${f.marriage}`);
+    if (f.place) det.push(f.place);
+    if (det.length) html += `<div class="fam-note">${det.join(' · ')}</div>`;
+    if (kids.length) html += `<div class="chips" style="margin-top:8px">${kids.map(relButton).join('')}</div>`;
+    html += `</div>`;
   }
+  if (!famShown) html += `<div class="p-empty">данные не указаны</div>`;
   html += `</div>`;
 
   panelBody.innerHTML = html;
@@ -1292,22 +1480,30 @@ function renderSurnameLinks() {
   const mainHost = document.getElementById('surnameListMain');
   const maidenHost = document.getElementById('surnameListMaiden');
   if (!mainHost || !maidenHost) return;
+  const escA = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const known = new Set(SURNAME_GROUPS.flatMap(g => g.surnames));
   const allForms = DATA.people.flatMap(p => [p.surname, p.maiden]).filter(Boolean);
   const extra = [...new Set(allForms.filter(s => !known.has(s)))];
   const groups = [...SURNAME_GROUPS, ...extra.map(s => ({ label: s, surnames: [s], maidenOnly: true }))];
   const mainGroups = groups.filter(g => !g.maidenOnly);
   const maidenGroups = groups.filter(g => g.maidenOnly);
+  const branchCache = new Map();
+  const getBranch = label => { if (!branchCache.has(label)) branchCache.set(label, computeBranchIds(label)); return branchCache.get(label); };
+  const byBranchSize = (a, b) => {
+    const na = getBranch(a.label) ? getBranch(a.label).size : 0;
+    const nb = getBranch(b.label) ? getBranch(b.label).size : 0;
+    return nb - na || a.label.localeCompare(b.label, 'ru');
+  };
+  mainGroups.sort(byBranchSize);
+  maidenGroups.sort(byBranchSize);
   const chipHtml = g => {
     const m = surnameMatches(g.label);
-    const parts = [];
-    if (m.primary.size) parts.push(`всего: ${m.primary.size}`);
-    if (m.born.size) parts.push(`по рождению: ${m.born.size}`);
-    if (!parts.length) parts.push('0');
     const total = m.primary.size + m.born.size;
-    const cls = g.maidenOnly ? 'surname-chip maiden-name' : 'surname-chip';
-    const prefix = g.maidenOnly ? 'Фамилия по рождению' : 'Подсветить всех';
-    return `<button type="button" class="${cls}" data-surname="${g.label}" aria-pressed="false" title="${prefix}: ${g.label} (${parts.join(', ')})">${g.label}<span class="surname-n">${total}</span></button>`;
+    const bIds = getBranch(g.label);
+    const bn = bIds ? bIds.size : 0;
+    const cls = 'surname-chip side-row' + (g.maidenOnly ? ' maiden-name' : '');
+    const tooltip = g.label + ': ветка — ' + bn + ' чел., носителей фамилии — ' + total + (g.maidenOnly ? ' (фамилия по рождению)' : '');
+    return `<button type="button" class="${cls}" data-surname="${escA(g.label)}" aria-pressed="false" title="${escA(tooltip)}"><span class="surname-row-name">${escA(g.label)}</span><span class="surname-n">${bn}</span></button>`;
   };
   mainHost.innerHTML = mainGroups.map(chipHtml).join('');
   maidenHost.innerHTML = maidenGroups.map(chipHtml).join('');
@@ -1315,20 +1511,52 @@ function renderSurnameLinks() {
   if (countEl) countEl.textContent = mainGroups.length ? `${mainGroups.length}` : '';
   const sub = document.getElementById('brandSub');
   if (sub) sub.textContent = `${groups.length} ${plural(groups.length, 'фамилия', 'фамилии', 'фамилий')} · ${DATA.people.length} ${plural(DATA.people.length, 'человек', 'человека', 'человек')}`;
-  updateSurnameControls();
+  updateSidebarState();
 }
 
-function updateSurnameControls() {
-  const toggle = document.getElementById('surnameToggle');
-  const cur = document.getElementById('surnameCurrent');
-  if (!toggle) return;
-  toggle.classList.toggle('has-active', !!activeSurname);
-  if (cur) cur.textContent = activeSurname || '';
-  toggle.setAttribute('aria-label', activeSurname
-    ? `Выбрана фамилия ${activeSurname}. Открыть список фамилий`
-    : 'Открыть список фамилий для подсветки');
+function updateSidebarState() {
+  const allBtn = document.getElementById('allTreeBtn');
+  if (allBtn) allBtn.classList.toggle('active', !activeBranch && !(surnameMode === 'highlight' && activeSurname));
+  const cnt = document.getElementById('allTreeCount');
+  if (cnt) cnt.textContent = DATA.people.length;
+  document.querySelectorAll('.side-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.snameMode === surnameMode));
 }
 
+/* Переключение ветки: на холсте остаётся только выбранная ветка */
+function setBranchView(label) {
+  activeBranch = label || null;
+  activeSurname = null;
+  branchIds = activeBranch ? computeBranchIds(activeBranch) : null;
+  selectedId = null;
+  panel.classList.remove('open');
+  panel.setAttribute('aria-hidden', 'true');
+  clearSearchState();
+  renderAll();
+  fitView();
+  applyBloodHighlight();
+  if (window.innerWidth <= 900) closeSidebar();
+}
+
+/* Режим выбора фамилии в боковом меню: «Ветка» (скрыть остальных) или «Подсветка» */
+function setSurnameMode(mode) {
+  if (mode !== 'branch' && mode !== 'highlight') return;
+  if (surnameMode === mode) return;
+  surnameMode = mode;
+  if (mode === 'highlight') {
+    activeBranch = null;
+    branchIds = null;
+    selectedId = null;
+    panel.classList.remove('open');
+    panel.setAttribute('aria-hidden', 'true');
+    activeSurname = null;
+  } else {
+    activeSurname = null;
+  }
+  renderSurnameLinks();
+  renderAll();
+  fitView();
+  applyBloodHighlight();
+}
 function openSurnamePop() {
   const pop = document.getElementById('surnamePop');
   const toggle = document.getElementById('surnameToggle');
@@ -1659,26 +1887,49 @@ document.getElementById('helpClose').addEventListener('click', () => helpOverlay
 document.getElementById('helpDone').addEventListener('click', () => helpOverlayEl.classList.remove('open'));
 helpOverlayEl.addEventListener('click', e => { if (e.target === helpOverlayEl) helpOverlayEl.classList.remove('open'); });
 
-/* Кнопка «Фамилии»: всплывающий список и подсветка всех однофамильцев */
-const surnameToggleEl = document.getElementById('surnameToggle');
-const surnamePopEl = document.getElementById('surnamePop');
-if (surnameToggleEl && surnamePopEl) {
-  surnameToggleEl.addEventListener('click', toggleSurnamePop);
-  surnamePopEl.addEventListener('click', e => {
-    const chip = e.target.closest('.surname-chip');
-    if (chip) { setSurnameFilter(chip.dataset.surname); closeSurnamePop(); return; }
-    if (e.target.closest('#surnamePopClose')) closeSurnamePop();
-  });
-  document.addEventListener('click', e => {
-    if (!surnamePopEl.hidden && !e.target.closest('#surnamePicker')) closeSurnamePop();
-  });
+/* Боковое меню: «Всё древо», режим «Ветка / Подсветка» и выбор фамилии */
+const sidebarEl = document.getElementById('sidebar');
+const sidebarBackdropEl = document.getElementById('sidebarBackdrop');
+function openSidebar() {
+  if (!sidebarEl) return;
+  sidebarEl.classList.add('open');
+  if (sidebarBackdropEl) sidebarBackdropEl.classList.add('open');
 }
+function closeSidebar() {
+  if (!sidebarEl) return;
+  sidebarEl.classList.remove('open');
+  if (sidebarBackdropEl) sidebarBackdropEl.classList.remove('open');
+}
+const menuToggleEl = document.getElementById('menuToggle');
+if (menuToggleEl) menuToggleEl.addEventListener('click', openSidebar);
+const sidebarCloseEl = document.getElementById('sidebarClose');
+if (sidebarCloseEl) sidebarCloseEl.addEventListener('click', closeSidebar);
+if (sidebarBackdropEl) sidebarBackdropEl.addEventListener('click', closeSidebar);
+const allTreeBtnEl = document.getElementById('allTreeBtn');
+if (allTreeBtnEl) allTreeBtnEl.addEventListener('click', () => {
+  setBranchView(null);
+  if (window.innerWidth <= 900) closeSidebar();
+});
+const onSurnamePick = e => {
+  const btn = e.target.closest('.surname-chip');
+  if (!btn) return;
+  const label = btn.dataset.surname;
+  if (surnameMode === 'highlight') setSurnameFilter(label);
+  else setBranchView(label);
+  if (window.innerWidth <= 900) closeSidebar();
+};
+['surnameListMain', 'surnameListMaiden'].forEach(id => {
+  const host = document.getElementById(id);
+  if (host) host.addEventListener('click', onSurnamePick);
+});
+document.querySelectorAll('.side-mode-btn').forEach(b =>
+  b.addEventListener('click', () => setSurnameMode(b.dataset.snameMode)));
 
-/* Закрытие панели по Esc; Esc также закрывает список фамилий, снимает поиск и подсветку */
+/* Закрытие панели по Esc; Esc также закрывает боковое меню, снимает поиск и подсветку */
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (helpOverlayEl.classList.contains('open')) { helpOverlayEl.classList.remove('open'); return; }
-  if (surnamePopEl && !surnamePopEl.hidden) { closeSurnamePop(); return; }
+  if (sidebarEl && sidebarEl.classList.contains('open')) { closeSidebar(); return; }
   if (panel.classList.contains('open')) closePanel();
   else if (activeSearch) { clearSearchState(); applyBloodHighlight(); }
   else if (activeSurname) { activeSurname = null; applyBloodHighlight(); }
