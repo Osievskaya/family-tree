@@ -30,6 +30,7 @@
   .btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;cursor:pointer;font:inherit;font-size:15px;font-weight:600;padding:11px 20px;transition:filter .15s,transform .1s}
   .btn:hover{filter:brightness(.96)}
   .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.5;cursor:not-allowed;filter:none}
   .btn.primary{background:var(--accent);color:#fff}
   .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
   .btn.gold{background:var(--gold);color:#fff}
@@ -41,6 +42,7 @@
   td .meta{color:var(--muted);font-size:12.5px}
   .tag{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:999px;background:#f6eeda;color:#8a6a35;border:1px solid #e2d2ab;margin-left:6px;vertical-align:1px}
   .tag.update{background:#e7f1ec;color:#2f6d56;border-color:#cfe4d8}
+  .tag.del{background:#fbeaea;color:#9b2c2c;border-color:#e3b8b8}
   .icon-btn{border:0;background:transparent;cursor:pointer;color:var(--muted);font-size:15px;padding:3px 6px;border-radius:6px}
   .icon-btn:hover{background:#f1e9da;color:var(--ink)}
   .empty{color:var(--muted);font-style:italic;font-size:14px;padding:8px 0}
@@ -55,7 +57,16 @@
   .pitem .who{flex:1 1 auto;min-width:0}
   .pitem .meta{font-size:12px}
   .pitem .update-btn{flex:0 0 auto}
-  @media (max-width:560px){.row,.row.three{grid-template-columns:1fr}}
+  .rel-box{border:1px solid var(--border);border-radius:10px;padding:12px 12px 10px;margin:12px 0 4px;background:#fffaf2}
+  .rel-box-head{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
+  .hint-inline{text-transform:none;letter-spacing:0;font-weight:400;color:var(--muted);font-size:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:#eef4f0;border:1px solid #cfe0d5;color:#2f5a48;border-radius:999px;padding:5px 8px 5px 11px;font-size:13px}
+  .chip button{border:0;background:transparent;color:#2f5a48;cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
+  .spouse-add{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+  .rel-preview{margin-top:10px;padding-top:9px;border-top:1px dashed var(--border);font-size:13px;color:#4a4138;line-height:1.55}
+  .rel-preview .warn{color:#a8576f;font-weight:600;margin-top:4px}
+  @media (max-width:560px){.row,.row.three{grid-template-columns:1fr}.spouse-add{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -68,11 +79,13 @@
     <h2>Как заполнять</h2>
     <ol>
       <li>Добавьте <b>себя</b> (фамилия, имя, отчество, дата рождения, место).</li>
-      <li>Добавьте <b>супруга/супругу</b>, <b>детей</b>, <b>родителей</b> и свяжите их через поля «Отец / Мать / Супруг(а)».</li>
-      <li>Если человек <b>уже есть в древе</b> — найдите его в разделе «Кто уже есть» и нажмите <b>«Уточнить»</b>, чтобы добавить недостающие даты/места/фото-факты.</li>
+      <li>Добавьте родственников и свяжите их в блоке <b>«Связи»</b>: выберите отца, мать, добавьте супруга/супругу (можно несколько).</li>
+      <li>Если человек <b>уже есть в древе</b> — найдите его в разделе «Кто уже есть» и нажмите <b>«Уточнить»</b>: можно не только дополнить даты/места, но и <b>исправить или убрать неверную связь</b> (выберите «— не указывать —» или уберите супруга крестиком).</li>
+      <li>Перед сохранением посмотрите блок <b>«Проверка связей»</b> под формой.</li>
+      <li>Там же можно <b>пометить запись как гипотезу</b> или <b>подтвердить</b> её (снять галочку «гипотеза»), а если запись ошибочная или это дубликат — поставить галочку <b>«Предложить владельцу удалить этого человека из древа»</b>. Удаление выполнит владелец после проверки в предпросмотре.</li>
       <li>В конце нажмите <b>«Скачать JSON (для древа)»</b> и отправьте файл владельцу.</li>
     </ol>
-    <div class="note">Даты — как <b>ДД.ММ.ГГГГ</b> (например 15.03.1985). Неизвестное оставляйте пустым. Не уверены — отметьте «гипотеза». Данные сохраняются в этом браузере.</div>
+    <div class="note">Даты — как <b>ДД.ММ.ГГГГ</b> (например 15.03.1985). Неизвестное оставляйте пустым. Не уверены — отметьте «гипотеза». Данные сохраняются в этом браузере. При импорте владелец увидит предварительный список изменений и сможет отменить импорт.</div>
   </div>
 
   <div class="card">
@@ -98,15 +111,26 @@
     </div>
     <label>Место (город/село, область, страна)</label>
     <input type="text" id="f_place" placeholder="г. Минск, Беларусь">
-    <div class="row">
-      <div><label>Отец</label><select id="f_father"><option value="">— не указывать —</option></select></div>
-      <div><label>Мать</label><select id="f_mother"><option value="">— не указывать —</option></select></div>
+    <div class="rel-box">
+      <div class="rel-box-head">Связи <span class="hint-inline">— кем этот человек приходится другим</span></div>
+      <label for="f_relsearch">Поиск человека для выбора отца / матери / супруга</label>
+      <input type="text" id="f_relsearch" placeholder="Начните вводить фамилию или имя…" autocomplete="off">
+      <div class="row">
+        <div><label>Отец</label><select id="f_father"><option value="">— не указывать —</option></select></div>
+        <div><label>Мать</label><select id="f_mother"><option value="">— не указывать —</option></select></div>
+      </div>
+      <label>Супруг(а) <span class="hint-inline">— можно добавить несколько</span></label>
+      <div id="spouseChips" class="chips"></div>
+      <div class="spouse-add">
+        <select id="f_spouse"><option value="">— выбрать супруга/супругу —</option></select>
+        <button type="button" class="btn ghost" id="btnAddSpouse">＋ Добавить</button>
+      </div>
+      <div id="relPreview" class="rel-preview"></div>
     </div>
-    <div class="row">
-      <div><label>Супруг / Супруга</label><select id="f_spouse"><option value="">— не указывать —</option></select></div>
-      <div><label>Заметки</label><input type="text" id="f_bio" placeholder="кем приходится, истории, контакты"></div>
-    </div>
+    <label>Заметки</label>
+    <input type="text" id="f_bio" placeholder="кем приходится, истории, контакты">
     <label style="margin-top:12px"><input type="checkbox" id="f_hypo" style="width:auto;margin-right:8px">Не уверен(а) в точности данных (гипотеза)</label>
+    <label id="delRow" style="margin-top:10px;display:none;background:#fdf1f1;border:1px solid #efc9c9;border-radius:8px;padding:8px 10px"><input type="checkbox" id="f_delete" style="width:auto;margin-right:8px">Предложить владельцу удалить этого человека из древа (ошибочная запись или дубликат)</label>
     <div class="toolbar">
       <button class="btn primary" id="btnAdd">＋ Добавить человека</button>
       <button class="btn ghost" id="btnCancel" style="display:none">Отмена</button>
@@ -141,50 +165,205 @@ const FAMILIES = (window.FAMILY_DATA && window.FAMILY_DATA.families) || [];
 const existingById = new Map(EXISTING.map(p => [p.id, p]));
 let session = [];      // изменения: добавленные и уточнённые люди
 let editingId = null;  // id редактируемого (tree id или session id)
+let formSpouses = [];  // выбранные супруг(и) в текущей форме
+let formSearch = '';   // фильтр списков выбора родственников
 
 function fullName(p){ return [p.surname, p.name, p.patronymic].filter(Boolean).join(' '); }
 function uid(){ return 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
-function load(){ try{ session = JSON.parse(localStorage.getItem(LS_KEY) || '[]'); }catch(e){ session = []; } }
+function escHtml(v){
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function norm(s){ return String(s == null ? '' : s).toLowerCase().replace(/ё/g, 'е').trim(); }
+function load(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+    session = Array.isArray(raw) ? raw.map(p => Object.assign({}, p, {
+      spouseIds: Array.isArray(p.spouseIds) ? p.spouseIds.slice() : (p.spouseId ? [p.spouseId] : [])
+    })) : [];
+  }catch(e){ session = []; }
+}
 function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(session)); }catch(e){} }
 
 function parentsOf(id){
-  const f = FAMILIES.find(x => (x.children || []).includes(id));
-  return { father: (f && f.husband) || '', mother: (f && f.wife) || '' };
+  let father = '', mother = '';
+  FAMILIES.forEach(f => {
+    if ((f.children || []).includes(id)){
+      if (!father && f.husband) father = f.husband;
+      if (!mother && f.wife) mother = f.wife;
+    }
+  });
+  return { father, mother };
 }
-function spouseOf(id){
-  const f = FAMILIES.find(x => x.husband === id || x.wife === id);
-  return f ? (f.husband === id ? (f.wife || '') : (f.husband || '')) : '';
+function spousesOf(id){
+  const out = [];
+  FAMILIES.forEach(f => {
+    if (f.husband === id && f.wife && !out.includes(f.wife)) out.push(f.wife);
+    else if (f.wife === id && f.husband && !out.includes(f.husband)) out.push(f.husband);
+  });
+  return out;
 }
 function nameOfId(id){
   if (!id) return '';
   const p = existingById.get(id) || session.find(x => x.id === id);
   return p ? fullName(p) : '';
 }
+function labelOf(p){
+  const dates = [p.birth, p.death].filter(Boolean).join('—');
+  return fullName(p)
+    + (p.maiden ? ' (урожд. ' + p.maiden + ')' : '')
+    + (dates ? ' · ' + dates : '')
+    + (p.hypothesis ? ' ⚠' : '');
+}
 
 /* Список для выпадающих списков: существующие + новые (из сессии) */
 function selectable(){
   const out = [];
-  EXISTING.forEach(p => out.push({ id: p.id, label: fullName(p) + (p.maiden ? ' (урожд. ' + p.maiden + ')' : ''), existing: true }));
-  session.forEach(p => { if (!existingById.has(p.id)) out.push({ id: p.id, label: fullName(p) + (p.maiden ? ' (урожд. ' + p.maiden + ')' : ''), existing: false }); });
+  EXISTING.forEach(p => out.push({ id: p.id, label: labelOf(p), existing: true }));
+  session.forEach(p => {
+    if (!existingById.has(p.id)) out.push({ id: p.id, label: labelOf(p), existing: false });
+  });
+  out.sort((a, b) => a.label.localeCompare(b.label, 'ru'));
   return out;
 }
+function matchesSearch(label, q){
+  if (!q) return true;
+  const hay = norm(label);
+  return norm(q).split(/\s+/).filter(Boolean).every(t => hay.includes(t));
+}
 function fillSelects(){
-  ['f_father','f_mother','f_spouse'].forEach(id => {
-    const sel = document.getElementById(id);
-    const keep = sel.value;
-    sel.innerHTML = '<option value="">— не указывать —</option>';
-    const ex = selectable().filter(x => x.existing);
-    const ne = selectable().filter(x => !x.existing);
-    const og1 = document.createElement('optgroup'); og1.label = 'Уже в древе';
-    ex.forEach(x => { const o = document.createElement('option'); o.value = x.id; o.textContent = x.label; og1.appendChild(o); });
-    sel.appendChild(og1);
-    if (ne.length){
-      const og2 = document.createElement('optgroup'); og2.label = 'Мои добавления';
-      ne.forEach(x => { const o = document.createElement('option'); o.value = x.id; o.textContent = x.label; og2.appendChild(o); });
-      sel.appendChild(og2);
-    }
-    if (keep && [...sel.querySelectorAll('option')].some(o => o.value === keep)) sel.value = keep;
+  const items = selectable();
+  const build = (selId, placeholder, filterFn, keepValue) => {
+    const sel = document.getElementById(selId);
+    sel.innerHTML = '';
+    const first = document.createElement('option');
+    first.value = ''; first.textContent = placeholder;
+    sel.appendChild(first);
+    const list = items.filter(x => filterFn(x) && (matchesSearch(x.label, formSearch) || x.id === keepValue));
+    const ex = list.filter(x => x.existing);
+    const ne = list.filter(x => !x.existing);
+    const addGroup = (label, arr) => {
+      if (!arr.length) return;
+      const og = document.createElement('optgroup'); og.label = label;
+      arr.forEach(x => { const o = document.createElement('option'); o.value = x.id; o.textContent = x.label; og.appendChild(o); });
+      sel.appendChild(og);
+    };
+    addGroup('Уже в древе', ex);
+    addGroup('Мои добавления', ne);
+    if (keepValue && [...sel.querySelectorAll('option')].some(o => o.value === keepValue)) sel.value = keepValue;
+  };
+  const curFather = document.getElementById('f_father').value;
+  const curMother = document.getElementById('f_mother').value;
+  const curSpouse = document.getElementById('f_spouse').value;
+  build('f_father', '— не указывать —', () => true, curFather);
+  build('f_mother', '— не указывать —', () => true, curMother);
+  build('f_spouse', '— выбрать супруга/супругу —',
+    x => x.id !== editingId && !formSpouses.includes(x.id), curSpouse);
+}
+
+function renderSpouseChips(){
+  const el = document.getElementById('spouseChips');
+  if (!formSpouses.length){
+    el.innerHTML = '<span style="font-size:12.5px;color:var(--muted)">Супруг(а) пока не выбран(а)</span>';
+    return;
+  }
+  el.innerHTML = formSpouses.map(id =>
+    `<span class="chip">${escHtml(nameOfId(id) || id)}<button type="button" data-remove-spouse="${escHtml(id)}" title="Убрать супруга/супругу" aria-label="Убрать">×</button></span>`
+  ).join('');
+}
+
+/* ===== Проверка связей в форме ===== */
+function graphParentMap(){
+  const map = new Map();
+  FAMILIES.forEach(f => {
+    (f.children || []).forEach(c => {
+      if (!map.has(c)) map.set(c, new Set());
+      if (f.husband) map.get(c).add(f.husband);
+      if (f.wife) map.get(c).add(f.wife);
+    });
   });
+  return map;
+}
+function ancestorsOf(id, parentMap){
+  const out = new Set();
+  const stack = [id];
+  while (stack.length){
+    const cur = stack.pop();
+    for (const par of parentMap.get(cur) || []){
+      if (!out.has(par)){ out.add(par); stack.push(par); }
+    }
+  }
+  return out;
+}
+function formWarnings(p){
+  const warnings = [];
+  const blocked = [];
+  const parentMap = graphParentMap();
+  // В текущей форме родители редактируемого человека заменяются на выбранные
+  if (editingId){
+    parentMap.delete(editingId);
+    const pars = new Set();
+    if (p.fatherId) pars.add(p.fatherId);
+    if (p.motherId) pars.add(p.motherId);
+    if (pars.size) parentMap.set(editingId, pars);
+  }
+  if (p.fatherId === p.id) blocked.push('Нельзя указать самого человека отцом.');
+  if (p.motherId === p.id) blocked.push('Нельзя указать самого человека матерью.');
+  if (p.fatherId && p.fatherId === p.motherId) blocked.push('Отец и мать — один и тот же человек.');
+  const checkSex = (id, role, want) => {
+    const rel = existingById.get(id) || session.find(x => x.id === id);
+    if (rel && rel.sex && rel.sex !== want) warnings.push(`В роли ${role === 'отец' ? 'отца' : 'матери'} выбран(а) ${labelOf(rel)} — обычно ${role === 'отец' ? 'отец — мужчина' : 'мать — женщина'}. Проверьте выбор или пол.`);
+  };
+  if (p.fatherId) checkSex(p.fatherId, 'отец', 'M');
+  if (p.motherId) checkSex(p.motherId, 'мать', 'F');
+  [p.fatherId, p.motherId].filter(Boolean).forEach(parId => {
+    if (parId === p.id) return;
+    if (ancestorsOf(parId, parentMap).has(p.id))
+      blocked.push(`Нельзя указать родителем ${nameOfId(parId)} — это потомок этого человека (получится цикл в древе).`);
+  });
+  if (formSpouses.includes(p.id)) blocked.push('Нельзя указать супругом(ой) самого человека.');
+  if (editingId){
+    const isAnc = ancestorsOf(editingId, parentMap);
+    formSpouses.forEach(sp => {
+      const spAnc = ancestorsOf(sp, parentMap);
+      if (isAnc.has(sp) || spAnc.has(editingId) || (spAnc.has(editingId) && isAnc.has(sp)))
+        warnings.push(`Супруг(а) ${nameOfId(sp)} — прямой предок или потомок. Проверьте связь.`);
+    });
+  }
+  // Возможный дубликат
+  const isNew = !existingById.has(p.id);
+  if (p.surname && p.name){
+    const same = [...EXISTING, ...session].filter(x =>
+      x.id !== p.id &&
+      norm(x.surname) === norm(p.surname) && norm(x.name) === norm(p.name) &&
+      (p.birth ? norm(x.birth) === norm(p.birth) : (!x.birth && (!p.patronymic || !x.patronymic || norm(x.patronymic) === norm(p.patronymic))))
+    );
+    if (same.length){
+      const who = same[0];
+      if (isNew) warnings.push(`Похожий человек уже есть: ${labelOf(who)}${existingById.has(who.id) ? ' (уже в древе)' : ''}. Если это тот же человек — нажмите «Отмена» и выберите его в разделе «Кто уже есть» → «Уточнить».`);
+      else blocked.push(`Такой человек уже есть: ${labelOf(who)}. Проверьте фамилию, имя и дату рождения — возможно, это дубликат.`);
+    }
+  }
+  return { warnings, blocked };
+}
+function updateRelPreview(){
+  const p = readForm();
+  const el = document.getElementById('relPreview');
+  const btn = document.getElementById('btnAdd');
+  if (p._delete){
+    el.innerHTML = '<div class="warn" style="color:#9b2c2c;font-weight:700">✖ Запрос на удаление: человек будет предложен владельцу для удаления из древа. Поля формы и связи по этой записи не выгружаются.</div>';
+    btn.disabled = false;
+    return;
+  }
+  const { warnings, blocked } = p._warn || formWarnings(p);
+  const parts = [];
+  parts.push('Отец: ' + (p.fatherId ? escHtml(nameOfId(p.fatherId)) : '—'));
+  parts.push('Мать: ' + (p.motherId ? escHtml(nameOfId(p.motherId)) : '—'));
+  parts.push('Супруг(а): ' + (p.spouseIds.length ? p.spouseIds.map(id => escHtml(nameOfId(id))).join(', ') : '—'));
+  let html = '<div><b>Связи:</b> ' + parts.join(' · ') + '</div>';
+  warnings.forEach(w => { html += '<div class="warn" style="color:#a8576f;font-weight:600">⚠ ' + escHtml(w) + '</div>'; });
+  blocked.forEach(w => { html += '<div class="warn" style="color:#9b2c2c;font-weight:700">✖ ' + escHtml(w) + '</div>'; });
+  el.innerHTML = html;
+  document.getElementById('btnAdd').disabled = blocked.length > 0;
 }
 
 /* ===== Список изменений ===== */
@@ -194,18 +373,21 @@ function renderList(){
   if (!session.length){ el.innerHTML = '<div class="empty">Пока ничего не добавлено и не уточнено.</div>'; return; }
   const rows = session.map(p => {
     const isUpd = existingById.has(p.id);
+    const isDel = !!p._delete && isUpd;
     const dates = [p.birth || '?', p.death].filter(Boolean).join(' — ');
     const links = [];
-    if (p.fatherId) links.push('отец: ' + nameOfId(p.fatherId));
-    if (p.motherId) links.push('мать: ' + nameOfId(p.motherId));
-    if (p.spouseId) links.push('супруг(а): ' + nameOfId(p.spouseId));
+    if (!isDel){
+      if (p.fatherId) links.push('отец: ' + escHtml(nameOfId(p.fatherId) || p.fatherId));
+      if (p.motherId) links.push('мать: ' + escHtml(nameOfId(p.motherId) || p.motherId));
+      (p.spouseIds || []).forEach(sp => links.push('супруг(а): ' + escHtml(nameOfId(sp) || sp)));
+    }
     return `<tr>
-      <td><span class="who">${fullName(p)}</span>${p.maiden ? '<div class="meta">урожд. ' + p.maiden + '</div>' : ''}${p.hypothesis ? '<span class="tag">гипотеза</span>' : ''}${isUpd ? '<span class="tag update">уточнение</span>' : ''}</td>
-      <td><span class="meta">${dates}</span>${p.place ? '<div class="meta">' + p.place + '</div>' : ''}</td>
-      <td><span class="meta">${links.join('<br>') || '—'}</span></td>
+      <td><span class="who">${escHtml(fullName(p))}</span>${p.maiden ? '<div class="meta">урожд. ' + escHtml(p.maiden) + '</div>' : ''}${isDel ? '<span class="tag del">на удаление</span>' : (p.hypothesis ? '<span class="tag">гипотеза</span>' : '')}${isUpd && !isDel ? '<span class="tag update">уточнение</span>' : ''}</td>
+      <td><span class="meta">${escHtml(dates)}</span>${p.place ? '<div class="meta">' + escHtml(p.place) + '</div>' : ''}</td>
+      <td><span class="meta">${isDel ? 'запрос владельцу: удалить из древа' : (links.join('<br>') || '—')}</span></td>
       <td style="white-space:nowrap">
-        <button class="icon-btn" data-edit="${p.id}" title="Изменить">✎</button>
-        <button class="icon-btn" data-del="${p.id}" title="Удалить из списка">✕</button>
+        <button class="icon-btn" data-edit="${escHtml(p.id)}" title="Изменить">✎</button>
+        <button class="icon-btn" data-del="${escHtml(p.id)}" title="Удалить из списка">✕</button>
       </td>
     </tr>`;
   }).join('');
@@ -214,7 +396,9 @@ function renderList(){
 
 /* ===== Форма ===== */
 function readForm(){
-  return {
+  const existingEdit = !!editingId && existingById.has(editingId);
+  const delReq = existingEdit && document.getElementById('f_delete').checked;
+  const p = {
     id: editingId || uid(),
     surname: document.getElementById('f_surname').value.trim(),
     name: document.getElementById('f_name').value.trim(),
@@ -228,46 +412,110 @@ function readForm(){
     hypothesis: document.getElementById('f_hypo').checked,
     fatherId: document.getElementById('f_father').value || '',
     motherId: document.getElementById('f_mother').value || '',
-    spouseId: document.getElementById('f_spouse').value || ''
+    spouseIds: formSpouses.slice(),
+    _delete: delReq
   };
+  p._warn = delReq ? { warnings: [], blocked: [] } : formWarnings(p);
+  return p;
 }
 function clearForm(){
-  ['f_surname','f_name','f_patr','f_maiden','f_birth','f_death','f_place','f_bio'].forEach(id => document.getElementById(id).value = '');
+  ['f_surname','f_name','f_patr','f_maiden','f_birth','f_death','f_place','f_bio','f_relsearch'].forEach(id => document.getElementById(id).value = '');
   document.querySelector('input[name=sex][value=M]').checked = true;
   document.getElementById('f_hypo').checked = false;
-  ['f_father','f_mother','f_spouse'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f_delete').checked = false;
+  document.getElementById('delRow').style.display = 'none';
   editingId = null;
+  formSpouses = [];
+  formSearch = '';
+  ['f_father','f_mother'].forEach(id => document.getElementById(id).value = '');
+  fillSelects();
+  document.getElementById('f_father').value = '';
+  document.getElementById('f_mother').value = '';
+  document.getElementById('f_spouse').value = '';
+  renderSpouseChips();
   document.getElementById('formTitle').textContent = 'Новый человек';
   document.getElementById('btnAdd').textContent = '＋ Добавить человека';
   document.getElementById('btnCancel').style.display = 'none';
+  updateRelPreview();
 }
 function fillForm(p, title){
   document.getElementById('f_surname').value = p.surname || '';
   document.getElementById('f_name').value = p.name || '';
   document.getElementById('f_patr').value = p.patronymic || '';
   document.getElementById('f_maiden').value = p.maiden || '';
-  document.querySelector('input[name=sex][value=' + (p.sex || 'M') + ']').checked = true;
+  document.querySelector('input[name=sex][value=' + (p.sex === 'F' ? 'F' : 'M') + ']').checked = true;
   document.getElementById('f_birth').value = p.birth || '';
   document.getElementById('f_death').value = p.death || '';
   document.getElementById('f_place').value = p.place || '';
   document.getElementById('f_bio').value = p.bio || '';
   document.getElementById('f_hypo').checked = !!p.hypothesis;
+  const isExisting = existingById.has(p.id);
+  document.getElementById('delRow').style.display = isExisting ? '' : 'none';
+  document.getElementById('f_delete').checked = !!(isExisting && p._delete);
+  formSearch = '';
+  document.getElementById('f_relsearch').value = '';
+  formSpouses = (p.spouseIds || (p.spouseId ? [p.spouseId] : [])).slice();
   fillSelects();
   document.getElementById('f_father').value = p.fatherId || '';
   document.getElementById('f_mother').value = p.motherId || '';
-  document.getElementById('f_spouse').value = p.spouseId || '';
+  document.getElementById('f_spouse').value = '';
+  renderSpouseChips();
   document.getElementById('formTitle').textContent = title;
   document.getElementById('btnAdd').textContent = 'Сохранить';
   document.getElementById('btnCancel').style.display = '';
+  updateRelPreview();
 }
 document.getElementById('btnAdd').addEventListener('click', () => {
   const p = readForm();
-  if (!p.surname || !p.name){ alert('Укажите хотя бы фамилию и имя.'); return; }
+  if (!p._delete){
+    if (!p.surname || !p.name){ alert('Укажите хотя бы фамилию и имя.'); return; }
+    if (p._warn.blocked.length){ alert(p._warn.blocked[0]); return; }
+    const isNew = !existingById.has(p.id);
+    if (isNew && p._warn.warnings.some(w => w.startsWith('Похожий человек'))){
+      if (!confirm(p._warn.warnings.find(w => w.startsWith('Похожий человек')) + '\n\nВсё равно добавить как нового человека?')) return;
+    }
+  }
+  delete p._warn;
   const i = session.findIndex(x => x.id === p.id);
   if (i >= 0) session[i] = p; else session.push(p);
   save(); clearForm(); fillSelects(); renderList();
 });
 document.getElementById('btnCancel').addEventListener('click', clearForm);
+
+document.getElementById('btnAddSpouse').addEventListener('click', () => {
+  const sel = document.getElementById('f_spouse');
+  const id = sel.value;
+  if (!id) return;
+  if (id === editingId){ alert('Нельзя указать супругом(ой) самого человека.'); return; }
+  if (!formSpouses.includes(id)) formSpouses.push(id);
+  sel.value = '';
+  fillSelects();
+  renderSpouseChips();
+  updateRelPreview();
+});
+document.getElementById('f_spouse').addEventListener('change', () => {
+  if (document.getElementById('f_spouse').value) document.getElementById('btnAddSpouse').click();
+});
+document.getElementById('spouseChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-remove-spouse]');
+  if (!b) return;
+  const id = b.dataset.removeSpouse;
+  formSpouses = formSpouses.filter(x => x !== id);
+  fillSelects();
+  renderSpouseChips();
+  updateRelPreview();
+});
+document.getElementById('f_relsearch').addEventListener('input', e => {
+  formSearch = e.target.value;
+  fillSelects();
+});
+['f_surname','f_name','f_patr','f_birth','f_father','f_mother'].forEach(id =>
+  document.getElementById(id).addEventListener('input', updateRelPreview));
+document.getElementById('f_father').addEventListener('change', updateRelPreview);
+document.getElementById('f_mother').addEventListener('change', updateRelPreview);
+document.querySelectorAll('input[name=sex]').forEach(r => r.addEventListener('change', updateRelPreview));
+document.getElementById('f_delete').addEventListener('change', updateRelPreview);
+document.getElementById('f_hypo').addEventListener('change', updateRelPreview);
 
 document.getElementById('list').addEventListener('click', e => {
   const del = e.target.closest('[data-del]');
@@ -275,7 +523,11 @@ document.getElementById('list').addEventListener('click', e => {
   if (del){
     const id = del.dataset.del;
     session = session.filter(x => x.id !== id);
-    session.forEach(x => { if (x.fatherId === id) x.fatherId = ''; if (x.motherId === id) x.motherId = ''; if (x.spouseId === id) x.spouseId = ''; });
+    session.forEach(x => {
+      if (x.fatherId === id) x.fatherId = '';
+      if (x.motherId === id) x.motherId = '';
+      x.spouseIds = (x.spouseIds || []).filter(sp => sp !== id);
+    });
     save(); fillSelects(); renderList();
   } else if (edit){
     const id = edit.dataset.edit;
@@ -293,15 +545,15 @@ function renderExisting(q){
   const list = EXISTING.filter(p => {
     if (!q) return true;
     const hay = (fullName(p) + ' ' + (p.place || '') + ' ' + (p.maiden || '')).toLowerCase();
-    return hay.includes(q.toLowerCase());
+    return q.toLowerCase().split(/\s+/).filter(Boolean).every(t => hay.includes(t));
   }).slice(0, 40);
   if (!list.length){ el.innerHTML = '<div class="empty" style="padding:12px">Ничего не найдено.</div>'; return; }
   el.innerHTML = list.map(p => {
     const dates = [p.birth || '?', p.death].filter(Boolean).join(' — ');
     return `<div class="pitem">
-      <div class="who">${fullName(p) || '—'}${p.maiden ? ' <span class="meta">(урожд. ' + p.maiden + ')</span>' : ''}${p.hypothesis ? '<span class="tag">гипотеза</span>' : ''}</div>
-      <div class="meta">${dates}${p.place ? ' · ' + p.place : ''}</div>
-      <button class="btn ghost update-btn" data-update="${p.id}" style="padding:6px 12px;font-size:13px">Уточнить</button>
+      <div class="who">${escHtml(fullName(p) || '—')}${p.maiden ? ' <span class="meta">(урожд. ' + escHtml(p.maiden) + ')</span>' : ''}${p.hypothesis ? '<span class="tag">гипотеза</span>' : ''}</div>
+      <div class="meta">${escHtml(dates)}${p.place ? ' · ' + escHtml(p.place) : ''}</div>
+      <button class="btn ghost update-btn" data-update="${escHtml(p.id)}" style="padding:6px 12px;font-size:13px">Уточнить</button>
     </div>`;
   }).join('');
 }
@@ -313,27 +565,36 @@ document.getElementById('elist').addEventListener('click', e => {
   if (!p) return;
   editingId = p.id;
   const par = parentsOf(p.id);
-  fillForm(Object.assign({}, p, { fatherId: par.father, motherId: par.mother, spouseId: spouseOf(p.id) }), 'Уточнение: ' + fullName(p));
+  fillForm(Object.assign({}, p, { fatherId: par.father, motherId: par.mother, spouseIds: spousesOf(p.id) }), 'Уточнение: ' + fullName(p));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
 /* ===== Экспорт ===== */
 function buildJson(){
+  const active = session.filter(p => !p._delete);
+  const deletions = session.filter(p => p._delete && existingById.has(p.id))
+    .map(p => ({ id: p.id, name: fullName(existingById.get(p.id) || p) }));
   return JSON.stringify({
     source: 'anketa.html',
-    people: session.map(p => ({
+    relVersion: 2,
+    people: active.map(p => ({
       id: p.id, surname: p.surname, name: p.name, patronymic: p.patronymic, maiden: p.maiden,
       sex: p.sex, birth: p.birth, death: p.death, place: p.place, bio: p.bio, hypothesis: !!p.hypothesis,
-      fatherId: p.fatherId || '', motherId: p.motherId || '', spouseId: p.spouseId || ''
-    }))
+      fatherId: p.fatherId || '', motherId: p.motherId || '',
+      spouseIds: (p.spouseIds || []).slice(),
+      spouseId: (p.spouseIds || [])[0] || ''
+    })),
+    deletions
   }, null, 2);
 }
 function csvCell(v){ v = (v == null ? '' : String(v)); return /[";\r\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }
 function buildCsv(){
-  const head = ['Фамилия','Имя','Отчество','Девичья фамилия','Пол','Дата рождения','Дата смерти','Место','Заметки','Гипотеза','Отец','Мать','Супруг(а)'];
+  const head = ['Фамилия','Имя','Отчество','Девичья фамилия','Пол','Дата рождения','Дата смерти','Место','Заметки','Гипотеза','Отец','Мать','Супруги','id','Действие'];
   const rows = session.map(p => [
-    p.surname, p.name, p.patronymic, p.maiden, p.sex, p.birth, p.death, p.place, p.bio,
-    p.hypothesis ? 'да' : '', nameOfId(p.fatherId), nameOfId(p.motherId), nameOfId(p.spouseId)
+    p.surname, p.name, p.patronymic, p.maiden, p.sex === 'F' ? 'Ж' : 'М', p.birth, p.death, p.place, p.bio,
+    p.hypothesis ? 'да' : '', p._delete ? '' : nameOfId(p.fatherId), p._delete ? '' : nameOfId(p.motherId),
+    p._delete ? '' : (p.spouseIds || []).map(id => nameOfId(id)).join(', '), p.id,
+    (p._delete && existingById.has(p.id)) ? 'предложить удалить из древа' : ''
   ].map(csvCell).join(';'));
   return '\uFEFF' + [head.map(csvCell).join(';')].concat(rows).join('\r\n');
 }
@@ -350,7 +611,7 @@ function flash(msg){
 document.getElementById('btnJson').addEventListener('click', () => {
   if (!session.length){ alert('Сначала добавьте или уточните хотя бы одного человека.'); return; }
   download('анкета.json', buildJson(), 'application/json;charset=utf-8');
-  flash('Файл «анкета.json» скачан. Отправьте его владельцу древа — он импортирует данные через кнопку «Импорт».');
+  flash('Файл «анкета.json» скачан. Отправьте его владельцу древа — он импортирует данные через кнопку «Импорт» и увидит предварительный список изменений.');
 });
 document.getElementById('btnCsv').addEventListener('click', () => {
   if (!session.length){ alert('Сначала добавьте хотя бы одного человека.'); return; }
@@ -368,7 +629,7 @@ document.getElementById('btnClear').addEventListener('click', () => {
 });
 
 /* ===== Старт ===== */
-load(); fillSelects(); renderList(); renderExisting('');
+load(); fillSelects(); renderList(); renderExisting(''); renderSpouseChips(); updateRelPreview();
 </script>
 </body>
 </html>
